@@ -1,0 +1,3647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ทำงานสนุกจังเลย - โปรแกรมโยนงาน</title>
+
+  <!-- Verified Official CDNs Only -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --nav-h: 68px;
+      --header-h: 60px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      overscroll-behavior-y: contain;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", "Sarabun", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    .app-header {
+      height: var(--header-h);
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.25);
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 36px;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+
+    .pill-btn.active-help {
+      background: #facc15;
+      color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45);
+      animation: pulseHelp 1.2s infinite;
+    }
+
+    .conn-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #fbbf24;
+    }
+    .conn-dot.online { background: #4ade80; }
+    .conn-dot.offline { background: #f87171; }
+
+    .help-banner {
+      background: #fef08a;
+      color: #854d0e;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 2px solid #eab308;
+      z-index: 29;
+      flex-shrink: 0;
+    }
+
+    .help-banner.show { display: flex; }
+
+    /* Help Mode Highlight */
+    body.help-mode-active [data-help] {
+      outline: 2.5px dashed #eab308 !important;
+      outline-offset: 2px;
+      position: relative;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 12px;
+      border: 1px solid #7dd3fc;
+      flex-shrink: 0;
+    }
+
+    /* Main Scrollable Area */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      padding: 12px 12px 24px;
+      position: relative;
+    }
+
+    .view-section {
+      display: none;
+      min-height: 100%;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: var(--nav-h);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      z-index: 30;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      position: relative;
+      padding: 4px 2px;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: 12%;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Common UI */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { min-height: 34px; padding: 5px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: #f59e0b; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid #cbd5e1; color: var(--text); }
+    .btn-soft { background: #eff6ff; color: var(--primary); }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .field-group { margin-bottom: 12px; }
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Task Box & Alert States (Item 1) */
+    .task-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .task-card.alert-blinking {
+      border: 3px solid #ef4444 !important;
+      animation: taskBlink 0.75s infinite alternate;
+    }
+
+    .task-card.alert-red-border {
+      border: 3.5px solid #dc2626 !important;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18), var(--shadow);
+    }
+
+    @keyframes taskBlink {
+      0% {
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35), 0 4px 14px rgba(239, 68, 68, 0.25);
+        filter: brightness(1);
+      }
+      100% {
+        box-shadow: 0 0 22px 6px rgba(239, 68, 68, 0.75);
+        background-color: #fee2e2;
+      }
+    }
+
+    @keyframes pulseHelp {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .task-color-strip {
+      height: 8px;
+      width: 100%;
+    }
+
+    .task-header {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .task-title {
+      font-weight: 800;
+      font-size: 16px;
+      word-break: break-word;
+    }
+
+    .siren-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .task-assignees-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .emoji-person-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      font-size: 16px;
+      min-height: 32px;
+    }
+    .emoji-person-btn:active {
+      background: #dbeafe;
+      transform: scale(0.95);
+    }
+
+    .task-body {
+      padding: 0 12px 12px;
+      border-top: 1px dashed var(--border);
+      margin-top: 4px;
+      padding-top: 10px;
+      display: none;
+    }
+    .task-card.expanded .task-body {
+      display: block;
+    }
+
+    .task-images-grid {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 0;
+    }
+
+    .task-thumb {
+      width: 84px;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    /* Zoomable Viewport (Item 14) */
+    .zoom-viewport {
+      position: relative;
+      width: 100%;
+      height: calc(100dvh - 230px);
+      min-height: 360px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .zoom-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .zoom-controls {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 15;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 5px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border);
+    }
+
+    .zoom-controls button {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .freeform-task-node {
+      position: absolute;
+      width: 265px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .freeform-task-node:active {
+      cursor: grabbing;
+      z-index: 20;
+    }
+
+    /* Timeline (Item 6) */
+    .timeline-canvas {
+      padding: 20px;
+      min-width: 900px;
+      min-height: 420px;
+      position: relative;
+    }
+
+    .timeline-row {
+      position: relative;
+      height: 68px;
+      border-bottom: 1px dashed #e2e8f0;
+      display: flex;
+      align-items: center;
+    }
+
+    .timeline-bar {
+      position: absolute;
+      height: 34px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      border: 2px solid rgba(0, 0, 0, 0.15);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .timeline-today-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ef4444;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Mind Map Root Tree (Item 10) */
+    .mindmap-stage-inner {
+      padding: 30px;
+      min-width: 850px;
+      min-height: 550px;
+    }
+
+    .tree-node-wrap {
+      display: flex;
+      align-items: flex-start;
+      margin: 8px 0;
+    }
+
+    .tree-box {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 2px solid #94a3b8;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 155px;
+      max-width: 230px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .tree-children {
+      margin-left: 28px;
+      padding-left: 18px;
+      border-left: 3px solid #94a3b8;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tree-branch {
+      position: relative;
+    }
+    .tree-branch::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: 18px;
+      width: 18px;
+      height: 3px;
+      background: #94a3b8;
+    }
+
+    /* Action Log Arrow (Item 8) */
+    .action-player-card {
+      background: linear-gradient(145deg, #ffffff, #eff6ff);
+      border: 2px solid #93c5fd;
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .arrow-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+      padding: 12px;
+      background: #fff;
+      border-radius: 14px;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .arrow-endpoints {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
+    }
+
+    .actor-node {
+      flex: 1;
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .arrow-middle {
+      flex: 1.3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 90px;
+    }
+
+    .arrow-label {
+      font-size: 11px;
+      font-weight: 800;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .arrow-line {
+      width: 100%;
+      height: 4px;
+      background: #2563eb;
+      position: relative;
+      border-radius: 2px;
+    }
+    .arrow-line::after {
+      content: "▶";
+      position: absolute;
+      right: -5px;
+      top: -9px;
+      color: #2563eb;
+      font-size: 15px;
+    }
+
+    /* Diff Viewer (Item 4) */
+    .diff-row {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .diff-old {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-decoration: line-through;
+      display: inline-block;
+      margin: 2px 0;
+    }
+    .diff-new {
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+      display: inline-block;
+      margin: 2px 0;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-sheet {
+        border-radius: 20px !important;
+        max-height: 88dvh !important;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      background: #fff;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 14px 16px 24px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Color Swatches */
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+    .color-swatch.selected {
+      border-color: #0f172a;
+      transform: scale(1.1);
+    }
+
+    /* Emoji Picker Grid */
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .emoji-choice {
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+    }
+    .emoji-choice.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      width: 90%;
+      max-width: 420px;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-logo">🎉</span>
+        <span class="brand-title">ทำงานสนุกจังเลย</span>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" id="btnIdentity" onclick="switchTab('team')" data-help="ปุ่มแสดงตัวตนของคุณในตอนนี้ แตะเพื่อไปสลับเป็นแอดมิน (รหัส 0633) หรือเลือกชื่อผู้รับผิดชอบ">
+          <span class="conn-dot" id="connDot"></span>
+          <span id="identityText">ผู้เยี่ยมชม</span>
+        </button>
+        <button class="pill-btn" id="btnHelpMode" onclick="toggleHelpMode()" title="โหมดตัวช่วย ?" data-help="นี่คือปุ่มอะไรเอ่ย (?) เมื่อเปิดใช้งานแล้วไปแตะปุ่มไหน ก็จะอธิบายวิธีใช้งานปุ่มนั้นให้ทราบทันที!">
+          ❓ ช่วยเหลือ
+        </button>
+      </div>
+    </header>
+
+    <!-- Help Inspector Banner -->
+    <div class="help-banner" id="helpBanner">
+      <span>❓ โหมดอธิบายเปิดอยู่: แตะปุ่มใดก็ได้บนหน้าจอเพื่อดูวิธีใช้งาน</span>
+      <button class="btn btn-sm btn-outline" onclick="toggleHelpMode()">ปิดโหมด ?</button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="app-main" id="appMain">
+
+      <!-- VIEW 1: BOARD -->
+      <section class="view-section active" id="view-board">
+        <div class="card">
+          <div class="section-title">
+            <span>📋 กระดานโยนงาน</span>
+            <div class="row-wrap">
+              <button class="q-badge" onclick="showHelp('พื้นที่กระดานโยนงาน: ใช้สร้างงาน ย่อ/ขยายกล่องงาน กระพริบแจ้งเตือน เปลี่ยนสี และโยนงานให้คนอื่นแบบเรียลไทม์')">?</button>
+              <button class="btn btn-sm btn-primary" id="btnOpenCreateTask" onclick="openTaskModal()" data-help="ปุ่มสร้างกล่องงานใหม่ สามารถตั้งชื่อ รายละเอียด หมวดหมู่ซ้อนกันได้ ใส่วันส่งงาน เลือกผู้รับผิดชอบหลายคน และแนบรูปภาพโครงการได้">
+                ➕ สร้างงาน
+              </button>
+            </div>
+          </div>
+
+          <div class="row-wrap" style="margin-bottom:8px;">
+            <input type="text" class="input" id="filterSearch" placeholder="🔍 ค้นหาชื่องาน / หมวดหมู่..." oninput="renderBoard()" style="flex:1; min-width:160px;" data-help="ช่องค้นหางานตามชื่อโครงการ รายละเอียด หรือชื่อหมวดหมู่" />
+            <select class="select" id="filterCategory" onchange="renderBoard()" style="flex:1; min-width:140px;" data-help="ตัวกรองเลือกดูงานตามหมวดหมู่ที่สร้างไว้">
+              <option value="">📁 ทุกหมวดหมู่</option>
+            </select>
+          </div>
+
+          <div class="row-wrap" style="justify-content:space-between;">
+            <div class="row-wrap">
+              <select class="select" id="filterAssignee" onchange="renderBoard()" style="width:auto; min-width:130px;" data-help="ตัวกรองดูเฉพาะงานของผู้รับผิดชอบที่เลือก">
+                <option value="">👥 ทุกคน</option>
+              </select>
+              <select class="select" id="filterAlert" onchange="renderBoard()" style="width:auto;" data-help="กรองดูเฉพาะงานที่กำลังกระพริบ คงกรอบแดง หรือเสร็จแล้ว">
+                <option value="">ทั้งหมด</option>
+                <option value="alert">🚨 กำลังกระพริบ/กรอบแดง</option>
+                <option value="active">⏳ กำลังทำ</option>
+                <option value="done">✅ เสร็จแล้ว</option>
+              </select>
+            </div>
+
+            <div class="row-wrap">
+              <button class="btn btn-sm btn-soft" id="btnModeList" onclick="setBoardLayout('list')" data-help="โหมดเรียงการ์ดอ่านง่ายบนมือถือ สามารถกดเลื่อนลำดับกล่องเฉพาะในเครื่องตัวเองได้โดยไม่กระทบคนอื่น">📑 เรียงการ์ด</button>
+              <button class="btn btn-sm btn-outline" id="btnModeFree" onclick="setBoardLayout('freeform')" data-help="โหมดกระดานอิสระ ลากย้ายกล่องงานไปวางตรงไหนก็ได้ และย่อขยายด้วยนิ้วได้ โดยตำแหน่งจะจำเฉพาะในเครื่องคุณ ไม่กระทบเครื่องคนอื่น!">🧲 ย้ายอิสระ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- List Layout -->
+        <div id="boardListContainer"></div>
+
+        <!-- Freeform Zoomable Layout (Item 5 & 14) -->
+        <div id="boardFreeformWrap" style="display:none;">
+          <div style="font-size:12px; color:#475569; margin-bottom:6px; font-weight:700;">
+            💡 ลากกล่องเพื่อจัดตำแหน่งเฉพาะเครื่องคุณ (ไม่กระทบคนอื่น) และหุบ/กาง 2 นิ้วเพื่อย่อขยายกระดาน
+          </div>
+          <div class="zoom-viewport" id="freeformViewport" data-help="พื้นที่กระดานจัดวางอิสระ รองรับการลากย้ายกล่องงานเฉพาะเครื่องคุณ และย่อขยายด้วยการย่อหุบนิ้ว">
+            <div class="zoom-stage" id="freeformStage">
+              <div id="freeformCanvas" style="width:1600px; height:1400px; position:relative;"></div>
+            </div>
+            <div class="zoom-controls">
+              <button onclick="zoomControllers.freeform.zoomBy(1.2)" data-help="ขยายกระดานอิสระ">+</button>
+              <button onclick="zoomControllers.freeform.zoomBy(0.8)" data-help="ย่อกระดานอิสระ">-</button>
+              <button onclick="zoomControllers.freeform.reset()" data-help="รีเซ็ตมุมมองกระดานอิสระ">↺</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: TIMELINE (Item 6 & 14) -->
+      <section class="view-section" id="view-timeline">
+        <div class="card">
+          <div class="section-title">
+            <span>⏳ ไทม์ไลน์วันสร้าง ➔ วันส่งงาน</span>
+            <button class="q-badge" onclick="showHelp('โหมดไทม์ไลน์ทั้งหมด: แสดงเส้นโยงจากวันที่สร้างงานไปยังวันที่ต้องส่ง พร้อมคำนวณวันเวลาที่เหลือ และสามารถย่อหุบนิ้วเพื่อซูมดูภาพรวมได้')">?</button>
+          </div>
+          <p style="margin:0; font-size:13px; color:var(--muted);">
+            ลาก 1 นิ้วเพื่อเลื่อนดู • ย่อ/หุบ 2 นิ้วเพื่อซูม • แตะแถบงานเพื่อดูรายละเอียด
+          </p>
+        </div>
+
+        <div class="zoom-viewport" id="timelineViewport" data-help="พื้นที่ไทม์ไลน์แสดงเส้นโยงจากวันสร้างจนถึงวันส่งงาน ย่อหุบนิ้วเพื่อซูมเข้าออกได้">
+          <div class="zoom-stage" id="timelineStage">
+            <div class="timeline-canvas" id="timelineCanvas"></div>
+          </div>
+          <div class="zoom-controls">
+            <button onclick="zoomControllers.timeline.zoomBy(1.2)" data-help="ขยายไทม์ไลน์">+</button>
+            <button onclick="zoomControllers.timeline.zoomBy(0.8)" data-help="ย่อไทม์ไลน์">-</button>
+            <button onclick="zoomControllers.timeline.reset()" data-help="รีเซ็ตมุมมองไทม์ไลน์">↺</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MIND MAP (Item 10 & 14) -->
+      <section class="view-section" id="view-mindmap">
+        <div class="card">
+          <div class="section-title">
+            <span>🌳 Mind Map รากต้นไม้หมวดหมู่งาน</span>
+            <button class="q-badge" onclick="showHelp('หน้า Mind Map รากต้นไม้: แสดงโครงสร้างหมวดหมู่ทั้งหมดว่ามีงานอยู่ตรงไหน กี่งาน และมีผู้รับผิดชอบคนไหนบ้าง ย่อขยายด้วยนิ้วได้')">?</button>
+          </div>
+          <p style="margin:0; font-size:13px; color:var(--muted);">
+            แสดงรากหมวดหมู่ ➔ หมวดย่อย ➔ กล่องงาน • ย่อ/หุบ 2 นิ้วเพื่อซูม
+          </p>
+        </div>
+
+        <div class="zoom-viewport" id="mindmapViewport" data-help="พื้นที่ Mind Map แบบรากต้นไม้ สามารถย่อหุบนิ้วเพื่อดูภาพรวมทุกหมวดหมู่ได้">
+          <div class="zoom-stage" id="mindmapStage">
+            <div class="mindmap-stage-inner" id="mindmapCanvas"></div>
+          </div>
+          <div class="zoom-controls">
+            <button onclick="zoomControllers.mindmap.zoomBy(1.2)" data-help="ขยาย Mind Map">+</button>
+            <button onclick="zoomControllers.mindmap.zoomBy(0.8)" data-help="ย่อ Mind Map">-</button>
+            <button onclick="zoomControllers.mindmap.reset()" data-help="รีเซ็ตมุมมอง Mind Map">↺</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ACTION LOGS (Item 8) -->
+      <section class="view-section" id="view-logs">
+        <div class="card">
+          <div class="section-title">
+            <span>📜 ไทม์ไลน์บันทึกการกระทำ (ลบไม่ได้)</span>
+            <button class="q-badge" onclick="showHelp('บันทึกทุกการกระทำแบบลบไม่ได้ แสดงด้วยอีโมจิ ลูกศร และคำอธิบายบนลูกศร สามารถกดเลื่อนดูทีละขั้น เซฟเป็นไฟล์ Text และโหลดกลับมาเปิดดูได้')">?</button>
+          </div>
+
+          <div class="row-wrap">
+            <button class="btn btn-sm btn-primary" onclick="exportLogsAsText()" data-help="บันทึกประวัติการกระทำทั้งหมดเป็นไฟล์ Text (.txt) เก็บไว้ในเครื่อง">💾 เซฟเป็นไฟล์ Text (.txt)</button>
+            <label class="btn btn-sm btn-outline" data-help="เลือกไฟล์ Text (.txt) ที่เคยเซฟไว้ เพื่อโหลดกลับมาเปิดดูประวัติลูกศรอีโมจิ">
+              📂 โหลดไฟล์ Text มาดู
+              <input type="file" accept=".txt" style="display:none;" onchange="importLogsFromText(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Step-by-step Action Player -->
+        <div class="action-player-card" id="liveLogPlayer" data-help="เครื่องเล่นดูการกระทำทีละขั้นตอน กดปุ่มก่อนหน้าหรือถัดไปเพื่อไล่ดูเหตุการณ์">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <strong style="font-size:14px;">🎬 เลื่อนดูเหตุการณ์ทีละขั้น</strong>
+            <span class="chip" id="logPlayerCounter">0 / 0</span>
+          </div>
+          <div id="logPlayerContent"></div>
+          <div class="row-wrap" style="justify-content:space-between; margin-top:8px;">
+            <button class="btn btn-sm btn-outline" onclick="stepLog(-1)" data-help="ย้อนดูการกระทำก่อนหน้า">◀ ก่อนหน้า</button>
+            <button class="btn btn-sm btn-primary" onclick="stepLog(1)" data-help="เลื่อนดูการกระทำถัดไป">ถัดไป ▶</button>
+          </div>
+        </div>
+
+        <div id="allLogsList"></div>
+      </section>
+
+      <!-- VIEW 5: TEAM, ADMIN & EXCEL (Items 3, 7, 11, 12, 18 + Excel) -->
+      <section class="view-section" id="view-team">
+        <!-- Identity Switcher -->
+        <div class="card">
+          <div class="section-title">
+            <span>🪪 ตัวตนและการเข้าใช้งาน</span>
+            <button class="q-badge" onclick="showHelp('ใช้เลือกตัวตนของคุณว่าเป็นผู้รับผิดชอบคนไหน หรือเข้าสู่ระบบแอดมินด้วยรหัส 0633')">?</button>
+          </div>
+          <div id="currentIdentityBox" style="margin-bottom:10px;"></div>
+          <div class="row-wrap">
+            <button class="btn btn-sm btn-primary" onclick="openAdminLoginModal()" data-help="เข้าสู่ระบบแอดมิน (รหัสผ่าน 0633) เพื่อสร้างผู้รับผิดชอบ อนุญาตสิทธิ์ และล็อกการขอสิทธิ์">🔑 เข้าสู่ระบบแอดมิน</button>
+            <button class="btn btn-sm btn-outline" onclick="setGuestIdentity()" data-help="สลับกลับเป็นโหมดผู้เยี่ยมชมทั่วไป">👀 เป็นผู้เยี่ยมชม</button>
+          </div>
+        </div>
+
+        <!-- Export Everything to Excel -->
+        <div class="card" style="background:linear-gradient(135deg,#ecfdf5,#ffffff); border-color:#86efac;">
+          <div class="section-title">
+            <span>📊 ส่งออกข้อมูลทั้งหมดเป็น Excel</span>
+            <button class="q-badge" onclick="showHelp('ดาวน์โหลดข้อมูลงานทั้งหมด ผู้รับผิดชอบ ประวัติการกระทำ ประวัติแก้ไข และรูปภาพของโครงการฝังลงในไฟล์ Excel (.xlsx)')">?</button>
+          </div>
+          <p style="margin:0 0 10px; font-size:13px; color:#166534;">
+            รวมรายการงาน, หมวดหมู่, วันส่ง, ผู้รับผิดชอบ, ประวัติแก้, ประวัติกระทำ <strong>และบันทึกรูปภาพโครงการลงในไฟล์ Excel ด้วย</strong>
+          </p>
+          <button class="btn btn-success" style="width:100%;" onclick="exportAllToExcel()" data-help="กดเพื่อสร้างและดาวน์โหลดไฟล์ Excel (.xlsx) ที่มีข้อมูลและรูปภาพครบทุกส่วน">
+            📥 โหลดเซฟทุกอย่างเป็นไฟล์ Excel (.xlsx)
+          </button>
+        </div>
+
+        <!-- Permission Request Card (For Members) -->
+        <div class="card" id="memberRequestCard" style="display:none;">
+          <div class="section-title">
+            <span>🙋 เรียกร้องขอสิทธิ์จากแอดมิน</span>
+            <button class="q-badge" onclick="showHelp('ผู้รับผิดชอบสามารถกดส่งคำขอสิทธิ์ สร้างงาน / มอบงาน / โยนงาน ไปยังแอดมินได้ หากแอดมินไม่ได้ล็อกไว้')">?</button>
+          </div>
+          <div id="memberRequestContent"></div>
+        </div>
+
+        <!-- Admin Panel (Visible only when Admin 0633 logged in) -->
+        <div class="card" id="adminPanelCard" style="display:none; border:2px solid #6366f1; background:#eef2ff;">
+          <div class="section-title">
+            <span>👑 แผงควบคุมแอดมิน</span>
+            <button class="q-badge" onclick="showHelp('แผงแอดมิน: สร้างผู้รับผิดชอบด้วยอีโมจิ (ล็อกตัวแรกเป็น 🧑), กำหนดสิทธิ์ สร้าง/มอบ/โยน และล็อกการกดขอสิทธิ์กันคนกดเล่น')">?</button>
+          </div>
+
+          <!-- Create Member (Item 11) -->
+          <div class="card" style="margin-bottom:12px;">
+            <strong style="display:block; margin-bottom:8px;">➕ สร้างผู้รับผิดชอบใหม่ (ล็อกอีโมจิแรกเป็น 🧑)</strong>
+            <div class="field-group">
+              <div class="field-label">
+                <span>ตัวอย่างอีโมจิประจำตัว (ล็อก 🧑 + อีโมจิเลือกตาม)</span>
+                <span id="newMemberEmojiPreview" style="font-size:24px;">🧑💻</span>
+              </div>
+              <div class="emoji-grid" id="subEmojiGrid" data-help="เลือกอีโมจิตัวที่สองที่จะติดกับรูปคนไม่มีเพศ (🧑)"></div>
+              <div style="margin-top:8px;">
+                <input type="text" class="input" id="customSubEmoji" placeholder="หรือพิมพ์อีโมจิ 1 ตัวเองที่นี่ เช่น 🦊" maxlength="4" oninput="selectCustomSubEmoji(this.value)" data-help="สามารถพิมพ์อีโมจิอื่นเพิ่มเติมได้ตามต้องการ" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label">ชื่อผู้รับผิดชอบ</label>
+              <input type="text" class="input" id="newMemberName" placeholder="เช่น สมชาย / น้องส้ม / ทีมออกแบบ" data-help="กรอกชื่อผู้รับผิดชอบที่จะปรากฏคู่กับอีโมจิ" />
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="createMember()" data-help="บันทึกสร้างผู้รับผิดชอบคนใหม่ขึ้นระบบซิงค์ทุกเครื่อง">✅ สร้างผู้รับผิดชอบ</button>
+          </div>
+
+          <!-- Global Lock -->
+          <div class="row-wrap" style="justify-content:space-between; margin-bottom:10px; background:#fff; padding:10px; border-radius:12px;">
+            <span style="font-size:13px; font-weight:700;">🔒 ล็อกการขอสิทธิ์ทั้งระบบ (กันกดเล่น)</span>
+            <button class="btn btn-sm" id="btnGlobalLock" onclick="toggleGlobalRequestLock()" data-help="เปิด/ปิด การล็อกไม่ให้ใครส่งคำขอสิทธิ์เข้ามาได้เลย กันการกดเล่นก่อกวน"></button>
+          </div>
+
+          <div id="adminMembersManageList"></div>
+        </div>
+
+        <!-- Team Directory (Item 18: Everyone can see everyone, except Admin -> จุ๊จุ๊ ความลับ) -->
+        <div class="card">
+          <div class="section-title">
+            <span>👥 สมาชิกทั้งหมดในระบบ</span>
+            <button class="q-badge" onclick="showHelp('ดูรายชื่อผู้รับผิดชอบทุกคนและสลับมาใช้งานเป็นคนนั้นได้ แต่ถ้ากดดูแอดมินจะขึ้นข้อความลับ!')">?</button>
+          </div>
+          <!-- Admin Secret Card -->
+          <div class="card" style="background:#fefce8; border-color:#fde047; display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;" onclick="inspectPerson('ADMIN')" data-help="แตะเพื่อดูข้อมูลแอดมิน (เฉพาะแอดมินที่เข้าสู่ระบบแล้วเท่านั้น)">
+            <div class="row-wrap">
+              <span style="font-size:28px;">👑❓</span>
+              <div>
+                <div style="font-weight:800;">แอดมินผู้ดูแลระบบ</div>
+                <div style="font-size:12px; color:#854d0e;">แตะเพื่อดูรายละเอียด</div>
+              </div>
+            </div>
+            <span class="chip" style="background:#fef08a; color:#854d0e;">ดูข้อมูล</span>
+          </div>
+
+          <div id="teamDirectoryList"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="nav-board" onclick="switchTab('board')" data-help="แท็บกระดานงาน: ดูงานทั้งหมด สร้างงาน ย่อขยาย กระพริบ เปลี่ยนสี และโยนงาน">
+        <span class="nav-icon">📋</span>
+        <span>บอร์ดงาน</span>
+        <span class="nav-badge" id="badgeBlink" style="display:none;">0</span>
+      </button>
+      <button class="nav-item" id="nav-timeline" onclick="switchTab('timeline')" data-help="แท็บไทม์ไลน์: ดูเส้นโยงวันสร้างถึงวันส่งงานทั้งหมด ย่อหุบนิ้วได้">
+        <span class="nav-icon">⏳</span>
+        <span>ไทม์ไลน์</span>
+      </button>
+      <button class="nav-item" id="nav-mindmap" onclick="switchTab('mindmap')" data-help="แท็บ Mind Map: ดูรากต้นไม้หมวดหมู่ จำนวนงาน และผู้รับผิดชอบ">
+        <span class="nav-icon">🌳</span>
+        <span>Mind Map</span>
+      </button>
+      <button class="nav-item" id="nav-logs" onclick="switchTab('logs')" data-help="แท็บประวัติ: ดูเหตุการณ์แบบอีโมจิ+ลูกศรลบไม่ได้ และเซฟ/โหลดไฟล์ Text">
+        <span class="nav-icon">📜</span>
+        <span>ประวัติ</span>
+      </button>
+      <button class="nav-item" id="nav-team" onclick="switchTab('team')" data-help="แท็บทีมและแอดมิน: เลือกตัวตน ล็อกอิน 0633 ขอสิทธิ์ และโหลดไฟล์ Excel">
+        <span class="nav-icon">👥</span>
+        <span>ทีม/ระบบ</span>
+        <span class="nav-badge" id="badgeReq" style="display:none;">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-box" id="toastBox"></div>
+
+  <!-- MODAL: Create / Edit Task -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span id="taskModalTitle">➕ สร้างกล่องงานใหม่</span>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('taskModal')">✖</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editTaskId" />
+
+        <div class="field-group">
+          <label class="field-label">
+            <span>ชื่องาน / โครงการ *</span>
+            <button class="q-badge" onclick="showHelp('ใส่ชื่อหัวข้องานหรือโครงการที่จะมอบหมาย')">?</button>
+          </label>
+          <input type="text" class="input" id="taskTitleInput" placeholder="เช่น ออกแบบป้ายแคมเปญปีใหม่" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">รายละเอียดงาน</label>
+          <textarea class="textarea" id="taskDescInput" rows="3" placeholder="รายละเอียดเพิ่มเติม..."></textarea>
+        </div>
+
+        <!-- Nested Category (Item 9) -->
+        <div class="field-group card" style="background:#f8fafc; margin-bottom:12px;">
+          <div class="field-label">
+            <span>📁 หมวดหมู่แบบซ้อนชั้น (อ้างอิงเดิม หรือ สร้างใหม่)</span>
+            <button class="q-badge" onclick="showHelp('เลือกต่อยอดจากหมวดหมู่ที่กล่องอื่นสร้างไว้แล้ว (เช่น หมวด A > หมวดย่อย B > หมวดย่อย C) หรือสร้างหมวดใหม่โดยไม่อ้างอิงหมวดเดิมก็ได้')">?</button>
+          </div>
+
+          <div class="row-wrap" style="margin-bottom:8px;">
+            <button type="button" class="btn btn-sm btn-soft" id="catModeRef" onclick="setCatBuilderMode('existing')">📌 เลือกจากหมวดที่มีอยู่</button>
+            <button type="button" class="btn btn-sm btn-outline" id="catModeNew" onclick="setCatBuilderMode('new')">🆕 สร้างใหม่ไม่อ้างอิงเดิม</button>
+          </div>
+
+          <div id="catExistingPicker" style="margin-bottom:8px;">
+            <select class="select" id="catExistingSelect" onchange="applyExistingCategory(this.value)">
+              <option value="">-- เลือกเส้นทางหมวดหมู่ที่มีอยู่ --</option>
+            </select>
+          </div>
+
+          <div class="field-label" style="font-size:12px;">ลำดับชั้นหมวดหมู่ (ใส่ได้หลายชั้น หรือเพิ่มชั้นย่อยต่อท้าย):</div>
+          <div id="catLevelsList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:6px;"></div>
+          <button type="button" class="btn btn-sm btn-outline" onclick="addCategoryLevelInput('')">➕ เพิ่มหมวดย่อยถัดไป</button>
+
+          <div style="margin-top:8px;">
+            <label class="field-label" style="font-size:12px;">ชื่อเรียกกลุ่ม/ป้ายกำกับเพิ่มเติม (สำหรับเช็คง่าย)</label>
+            <input type="text" class="input" id="taskCategoryLabelInput" placeholder="เช่น งานด่วน / ลูกค้า VIP" />
+          </div>
+        </div>
+
+        <!-- Due Date + Weekday (Item 2) -->
+        <div class="field-group">
+          <label class="field-label">
+            <span>📅 วันส่งงาน (คำนวณวันเหลือ + วันในสัปดาห์อัตโนมัติ)</span>
+            <button class="q-badge" onclick="showHelp('เลือกวันส่งงาน ระบบจะบอกทันทีว่าเป็นวันไหน (จันทร์-อาทิตย์) และคำนวณจำนวนวันที่เหลือให้อัตโนมัติ')">?</button>
+          </label>
+          <div class="row-wrap">
+            <input type="date" class="input" id="taskDueDateInput" style="flex:1.4;" onchange="updateDuePreview()" />
+            <input type="time" class="input" id="taskDueTimeInput" style="flex:1;" />
+          </div>
+          <div id="dueDatePreview" style="margin-top:6px; font-size:13px; font-weight:700; color:var(--primary);"></div>
+        </div>
+
+        <!-- Color Picker (Item 1) -->
+        <div class="field-group">
+          <label class="field-label">🎨 สีของกล่องงาน (ซิงค์ทุกคน)</label>
+          <div class="color-palette" id="taskColorPalette"></div>
+        </div>
+
+        <!-- Multi Assignees (Item 3) -->
+        <div class="field-group">
+          <label class="field-label">
+            <span>👥 เลือกผู้รับผิดชอบ (เลือกได้มากกว่า 1 คน)</span>
+            <button class="q-badge" onclick="showHelp('เลือกผู้รับผิดชอบที่แอดมินสร้างไว้ สามารถเลือกได้หลายคน อีโมจิจะไปแสดงบนกล่องงานทันที')">?</button>
+          </label>
+          <div id="taskAssigneesCheckboxes" class="row-wrap"></div>
+        </div>
+
+        <!-- Images Upload (Extra Requirement) -->
+        <div class="field-group">
+          <label class="field-label">
+            <span>🖼️ รูปภาพประจำโครงการ (บันทึกเข้า Excel ด้วย)</span>
+            <button class="q-badge" onclick="showHelp('แนบรูปภาพประกอบงานหรือโครงการ สามารถแนบได้หลายรูป และจะถูกบันทึกลงไฟล์ Excel ด้วย')">?</button>
+          </label>
+          <label class="btn btn-outline" style="width:100%;">
+            📷 เลือกรูปภาพจากเครื่อง
+            <input type="file" accept="image/*" multiple style="display:none;" onchange="handleTaskImagesUpload(event)" />
+          </label>
+          <div class="task-images-grid" id="taskImagesPreview"></div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="saveTask()">💾 บันทึกกล่องงาน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Throw / Forward Task -->
+  <div class="modal-backdrop" id="throwModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span>🚀 โยนงาน / ส่งต่องาน</span>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('throwModal')">✖</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="throwTaskId" />
+        <p id="throwTaskTitle" style="font-weight:800; margin-top:0;"></p>
+
+        <div class="field-group">
+          <label class="field-label">เลือกผู้รับผิดชอบที่จะโยนงานไปให้ (เลือกได้หลายคน)</label>
+          <div id="throwAssigneesList" class="row-wrap"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">ข้อความแนบบนลูกศรส่งงาน</label>
+          <input type="text" class="input" id="throwNoteInput" placeholder="เช่น ฝากทำต่อส่วนนี้ด้วยนะ" />
+        </div>
+
+        <div class="field-group">
+          <label style="display:flex; align-items:center; gap:8px; font-weight:700;">
+            <input type="checkbox" id="throwBlinkCheck" checked style="width:20px; height:20px;" />
+            <span>🚨 เปิดกระพริบแจ้งเตือนที่กล่องงานด้วย</span>
+          </label>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;" onclick="confirmThrowTask()">🚀 โยนงานเลย!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Diff Viewer (Item 4) -->
+  <div class="modal-backdrop" id="diffModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span>🔍 เทียบข้อมูลเก่า vs ใหม่ (Diff)</span>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('diffModal')">✖</button>
+      </div>
+      <div class="modal-body" id="diffModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Admin Login (Item 12: 0633) -->
+  <div class="modal-backdrop" id="adminLoginModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span>🔑 เข้าสู่ระบบแอดมิน</span>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('adminLoginModal')">✖</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label">กรอกรหัสผ่านแอดมิน (ตัวเลข 4 หลัก)</label>
+          <input type="password" inputmode="numeric" class="input" id="adminPinInput" placeholder="กรอกรหัสแอดมิน..." />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="verifyAdminPin()">🔓 ยืนยันเข้าสู่ระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Person Info / Secret Admin (Item 11 & 18) -->
+  <div class="modal-backdrop" id="personModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span id="personModalTitle">👤 ข้อมูลผู้รับผิดชอบ</span>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('personModal')">✖</button>
+      </div>
+      <div class="modal-body" id="personModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Help Explanation (Item 13) -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span>❓ คำอธิบายการใช้งาน</span>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('helpModal')">✖</button>
+      </div>
+      <div class="modal-body">
+        <div id="helpModalText" style="font-size:16px; line-height:1.6; padding:8px 0;"></div>
+        <div class="row-wrap" style="margin-top:12px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="closeModal('helpModal')">เข้าใจแล้ว</button>
+          <button class="btn btn-outline" id="btnHelpModalTurnOff" style="display:none;" onclick="closeModal('helpModal'); toggleHelpMode();">ปิดโหมด ?</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Image Lightbox (Zoomable) -->
+  <div class="modal-backdrop" id="imageModal">
+    <div class="modal-sheet" style="max-width:700px;">
+      <div class="modal-header">
+        <span>🖼️ ดูรูปภาพโครงการ (ย่อหุบนิ้วได้)</span>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('imageModal')">✖</button>
+      </div>
+      <div class="modal-body" style="padding:8px;">
+        <div class="zoom-viewport" id="imageViewport" style="height:60dvh;">
+          <div class="zoom-stage" id="imageStage">
+            <img id="lightboxImg" src="" alt="รูปโครงการ" style="max-width:95vw; display:block; border-radius:10px;" />
+          </div>
+          <div class="zoom-controls">
+            <button onclick="zoomControllers.image.zoomBy(1.2)">+</button>
+            <button onclick="zoomControllers.image.zoomBy(0.8)">-</button>
+            <button onclick="zoomControllers.image.reset()">↺</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Imported TXT Log Viewer (Item 8) -->
+  <div class="modal-backdrop" id="txtImportModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span>📂 ดูประวัติจากไฟล์ Text</span>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('txtImportModal')">✖</button>
+      </div>
+      <div class="modal-body" id="txtImportBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. FIREBASE CONFIGURATION & STATE
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDK0-G9epgXt9G2mVZ878HeogXU4L5w99Q",
+      authDomain: "keep-code-cloud.firebaseapp.com",
+      databaseURL: "https://keep-code-cloud-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "keep-code-cloud",
+      storageBucket: "keep-code-cloud.firebasestorage.app",
+      messagingSenderId: "570054753348",
+      appId: "1:570054753348:web:21df0b3a3dc420d47d1011"
+    };
+
+    let db = null;
+    let rootRef = null;
+    const DB_ROOT = "work_is_fun_app";
+    const ADMIN_PIN = "0633";
+
+    const TASK_COLORS = [
+      { name: "ฟ้า", hex: "#3b82f6", bg: "#eff6ff" },
+      { name: "เขียว", hex: "#10b981", bg: "#ecfdf5" },
+      { name: "ส้ม", hex: "#f59e0b", bg: "#fffbeb" },
+      { name: "ม่วง", hex: "#8b5cf6", bg: "#f5f3ff" },
+      { name: "ชมพู", hex: "#ec4899", bg: "#fdf2f8" },
+      { name: "แดง", hex: "#ef4444", bg: "#fef2f2" },
+      { name: "เทา", hex: "#64748b", bg: "#f8fafc" }
+    ];
+
+    const SUB_EMOJIS = [
+      "💻", "🎨", "🔧", "📦", "🚀", "📊", "📝", "⚡",
+      "🔥", "⭐", "🛡️", "🍀", "🎯", "📣", "📸", "🧩",
+      "🛠️", "💡", "🧠", "🐱", "🦊", "🐼", "🎵", "🏆"
+    ];
+
+    const state = {
+      role: localStorage.getItem("workfun_role") || "GUEST", // 'ADMIN' | 'USER' | 'GUEST'
+      userId: localStorage.getItem("workfun_userId") || "",
+      boardLayout: localStorage.getItem("workfun_boardLayout") || "list",
+      helpMode: false,
+      tasks: {},
+      users: {},
+      logs: {},
+      categories: {},
+      settings: { globalRequestLock: false },
+      expandedTasks: {},
+      localPositions: JSON.parse(localStorage.getItem("workfun_local_positions_v1") || "{}"),
+      logPlayerIndex: 0,
+      importedLogs: [],
+      importedPlayerIndex: 0,
+      selectedSubEmoji: "💻",
+      tempTaskImages: [],
+      tempSelectedColor: "#3b82f6",
+      catBuilderMode: "existing"
+    };
+
+    const blinkTimers = {};
+    const zoomControllers = {};
+
+    // =========================================================
+    // 2. INITIALIZATION & FIREBASE REALTIME SYNC
+    // =========================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      initPreventPullToRefresh();
+      initZoomControllers();
+      initHelpInspector();
+      initColorPalette();
+      initSubEmojiGrid();
+      initFirebase();
+      updateIdentityUI();
+      setBoardLayout(state.boardLayout, false);
+      renderAll();
+    });
+
+    function initFirebase() {
+      const dot = document.getElementById("connDot");
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.database();
+        rootRef = db.ref(DB_ROOT);
+
+        db.ref(".info/connected").on("value", (snap) => {
+          if (snap.val() === true) {
+            dot.className = "conn-dot online";
+          } else {
+            dot.className = "conn-dot offline";
+          }
+        });
+
+        rootRef.child("users").on("value", (snap) => {
+          state.users = snap.val() || {};
+          saveLocalCache();
+          renderAll();
+        }, (err) => handleFbError(err));
+
+        rootRef.child("tasks").on("value", (snap) => {
+          state.tasks = snap.val() || {};
+          saveLocalCache();
+          renderAll();
+        }, (err) => handleFbError(err));
+
+        rootRef.child("logs").on("value", (snap) => {
+          state.logs = snap.val() || {};
+          const count = getSortedLogs().length;
+          if (state.logPlayerIndex >= count) state.logPlayerIndex = Math.max(0, count - 1);
+          saveLocalCache();
+          renderLogs();
+        }, (err) => handleFbError(err));
+
+        rootRef.child("categories").on("value", (snap) => {
+          state.categories = snap.val() || {};
+          saveLocalCache();
+          renderAll();
+        });
+
+        rootRef.child("settings").on("value", (snap) => {
+          state.settings = snap.val() || { globalRequestLock: false };
+          saveLocalCache();
+          renderTeamView();
+        });
+
+      } catch (e) {
+        console.error(e);
+        dot.className = "conn-dot offline";
+        loadLocalCache();
+        toast("⚠️ เชื่อมต่อ Firebase ไม่สำเร็จ กำลังใช้ข้อมูลสำรองในเครื่อง");
+      }
+    }
+
+    function handleFbError(err) {
+      console.warn("Firebase error:", err);
+      document.getElementById("connDot").className = "conn-dot offline";
+      loadLocalCache();
+      toast("⚠️ ไม่สามารถอ่าน/เขียนฐานข้อมูลออนไลน์ได้ (ตรวจสอบสิทธิ์ Firebase Rules)");
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem("workfun_cache_v1", JSON.stringify({
+          tasks: state.tasks,
+          users: state.users,
+          logs: state.logs,
+          categories: state.categories,
+          settings: state.settings
+        }));
+      } catch (e) {}
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem("workfun_cache_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.tasks = parsed.tasks || {};
+          state.users = parsed.users || {};
+          state.logs = parsed.logs || {};
+          state.categories = parsed.categories || {};
+          state.settings = parsed.settings || { globalRequestLock: false };
+          renderAll();
+        }
+      } catch (e) {}
+    }
+
+    async function fbSet(path, value) {
+      if (rootRef) {
+        try {
+          await rootRef.child(path).set(value);
+          return true;
+        } catch (e) {
+          console.error(e);
+          toast("❌ บันทึกขึ้นคลาวด์ไม่สำเร็จ: " + e.message);
+        }
+      }
+      return false;
+    }
+
+    async function fbUpdate(path, value) {
+      if (rootRef) {
+        try {
+          await rootRef.child(path).update(value);
+          return true;
+        } catch (e) {
+          console.error(e);
+          toast("❌ อัปเดตคลาวด์ไม่สำเร็จ: " + e.message);
+        }
+      }
+      return false;
+    }
+
+    // =========================================================
+    // 3. PULL-TO-REFRESH PREVENTION (Item 16) & PINCH ZOOM (Item 14)
+    // =========================================================
+    function initPreventPullToRefresh() {
+      let startY = 0;
+      document.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      document.addEventListener("touchmove", (e) => {
+        if (e.touches.length !== 1) return;
+        const main = document.getElementById("appMain");
+        const curY = e.touches[0].clientY;
+        const modalOpen = document.querySelector(".modal-backdrop.open");
+        if (!modalOpen && main.scrollTop <= 0 && curY > startY + 8) {
+          if (!e.target.closest(".zoom-viewport")) {
+            e.preventDefault();
+          }
+        }
+      }, { passive: false });
+    }
+
+    class PinchZoomController {
+      constructor(viewportId, stageId, initialScale = 1) {
+        this.viewport = document.getElementById(viewportId);
+        this.stage = document.getElementById(stageId);
+        this.scale = initialScale;
+        this.tx = 12;
+        this.ty = 12;
+        this.minScale = 0.3;
+        this.maxScale = 3.2;
+
+        this.isPanning = false;
+        this.isPinching = false;
+        this.startX = 0;
+        this.startY = 0;
+        this.startTx = 0;
+        this.startTy = 0;
+        this.startDist = 0;
+        this.startScale = 1;
+        this.pinchCenterX = 0;
+        this.pinchCenterY = 0;
+        this.moved = false;
+
+        if (this.viewport && this.stage) {
+          this.bindEvents();
+          this.apply();
+        }
+      }
+
+      apply() {
+        this.stage.style.transform = `translate3d(${this.tx}px, ${this.ty}px, 0) scale(${this.scale})`;
+      }
+
+      zoomBy(factor) {
+        const rect = this.viewport.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        this.zoomAt(this.scale * factor, cx, cy);
+      }
+
+      zoomAt(newScale, cx, cy) {
+        const clamped = Math.min(this.maxScale, Math.max(this.minScale, newScale));
+        const ratio = clamped / this.scale;
+        this.tx = cx - (cx - this.tx) * ratio;
+        this.ty = cy - (cy - this.ty) * ratio;
+        this.scale = clamped;
+        this.apply();
+      }
+
+      reset() {
+        this.scale = 1;
+        this.tx = 12;
+        this.ty = 12;
+        this.apply();
+      }
+
+      bindEvents() {
+        const vp = this.viewport;
+
+        vp.addEventListener("touchstart", (e) => {
+          if (e.target.closest(".zoom-controls")) return;
+          if (e.target.closest("[data-drag-card]")) return;
+
+          if (e.touches.length === 2) {
+            this.isPinching = true;
+            this.isPanning = false;
+            const t0 = e.touches[0], t1 = e.touches[1];
+            this.startDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+            this.startScale = this.scale;
+            const rect = vp.getBoundingClientRect();
+            this.pinchCenterX = ((t0.clientX + t1.clientX) / 2) - rect.left;
+            this.pinchCenterY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+            this.startTx = this.tx;
+            this.startTy = this.ty;
+          } else if (e.touches.length === 1) {
+            this.isPanning = true;
+            this.isPinching = false;
+            this.moved = false;
+            this.startX = e.touches[0].clientX;
+            this.startY = e.touches[0].clientY;
+            this.startTx = this.tx;
+            this.startTy = this.ty;
+          }
+        }, { passive: true });
+
+        vp.addEventListener("touchmove", (e) => {
+          if (e.target.closest(".zoom-controls")) return;
+          if (e.target.closest("[data-drag-card]")) return;
+
+          if (this.isPinching && e.touches.length === 2) {
+            e.preventDefault();
+            const t0 = e.touches[0], t1 = e.touches[1];
+            const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+            if (this.startDist > 0) {
+              const targetScale = this.startScale * (dist / this.startDist);
+              const clamped = Math.min(this.maxScale, Math.max(this.minScale, targetScale));
+              const ratio = clamped / this.startScale;
+              this.tx = this.pinchCenterX - (this.pinchCenterX - this.startTx) * ratio;
+              this.ty = this.pinchCenterY - (this.pinchCenterY - this.startTy) * ratio;
+              this.scale = clamped;
+              this.apply();
+            }
+          } else if (this.isPanning && e.touches.length === 1) {
+            const dx = e.touches[0].clientX - this.startX;
+            const dy = e.touches[0].clientY - this.startY;
+            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+              this.moved = true;
+              e.preventDefault();
+              this.tx = this.startTx + dx;
+              this.ty = this.startTy + dy;
+              this.apply();
+            }
+          }
+        }, { passive: false });
+
+        vp.addEventListener("touchend", () => {
+          this.isPanning = false;
+          this.isPinching = false;
+        });
+
+        // Desktop Mouse Pan & Wheel Zoom
+        vp.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          const rect = vp.getBoundingClientRect();
+          const factor = e.deltaY < 0 ? 1.1 : 0.9;
+          this.zoomAt(this.scale * factor, e.clientX - rect.left, e.clientY - rect.top);
+        }, { passive: false });
+
+        let mouseDown = false;
+        vp.addEventListener("mousedown", (e) => {
+          if (e.target.closest(".zoom-controls") || e.target.closest("button") || e.target.closest("[data-drag-card]")) return;
+          mouseDown = true;
+          this.startX = e.clientX;
+          this.startY = e.clientY;
+          this.startTx = this.tx;
+          this.startTy = this.ty;
+        });
+        window.addEventListener("mousemove", (e) => {
+          if (!mouseDown) return;
+          this.tx = this.startTx + (e.clientX - this.startX);
+          this.ty = this.startTy + (e.clientY - this.startY);
+          this.apply();
+        });
+        window.addEventListener("mouseup", () => { mouseDown = false; });
+      }
+    }
+
+    function initZoomControllers() {
+      zoomControllers.freeform = new PinchZoomController("freeformViewport", "freeformStage", 0.85);
+      zoomControllers.timeline = new PinchZoomController("timelineViewport", "timelineStage", 0.85);
+      zoomControllers.mindmap = new PinchZoomController("mindmapViewport", "mindmapStage", 0.85);
+      zoomControllers.image = new PinchZoomController("imageViewport", "imageStage", 1);
+    }
+
+    // =========================================================
+    // 4. HELP INSPECTOR (?) SYSTEM (Item 13)
+    // =========================================================
+    function initHelpInspector() {
+      document.addEventListener("click", (e) => {
+        if (!state.helpMode) return;
+        // Allow turning off help mode button or closing help modal
+        if (e.target.closest("#btnHelpMode") || e.target.closest("#helpBanner button") || e.target.closest("#helpModal")) {
+          return;
+        }
+        const target = e.target.closest("[data-help]");
+        if (target) {
+          e.preventDefault();
+          e.stopPropagation();
+          showHelp(target.getAttribute("data-help"), true);
+        }
+      }, true);
+    }
+
+    function toggleHelpMode() {
+      state.helpMode = !state.helpMode;
+      document.body.classList.toggle("help-mode-active", state.helpMode);
+      document.getElementById("btnHelpMode").classList.toggle("active-help", state.helpMode);
+      document.getElementById("helpBanner").classList.toggle("show", state.helpMode);
+      if (state.helpMode) {
+        toast("❓ เปิดโหมดตัวช่วยแล้ว แตะปุ่มใดก็ได้เพื่อฟังคำอธิบาย");
+      }
+    }
+
+    function showHelp(text, fromInspector = false) {
+      document.getElementById("helpModalText").textContent = text;
+      document.getElementById("btnHelpModalTurnOff").style.display = fromInspector ? "inline-flex" : "none";
+      openModal("helpModal");
+    }
+
+    // =========================================================
+    // 5. UTILITIES: DATES, ESCAPE, DIFF, ACTOR
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const THAI_DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+    const THAI_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+
+    function formatThaiDate(dateInput, includeTime = false) {
+      if (!dateInput) return "-";
+      let d;
+      if (typeof dateInput === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) {
+        const [y, m, day] = dateInput.split("-").map(Number);
+        d = new Date(y, m - 1, day);
+      } else {
+        d = new Date(dateInput);
+      }
+      if (isNaN(d.getTime())) return "-";
+      const dayName = THAI_DAYS[d.getDay()];
+      const dayNum = d.getDate();
+      const monthName = THAI_MONTHS[d.getMonth()];
+      const yearBE = d.getFullYear() + 543;
+      let str = `วัน${dayName}ที่ ${dayNum} ${monthName} ${yearBE}`;
+      if (includeTime) {
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        str += ` เวลา ${hh}:${mm} น.`;
+      }
+      return str;
+    }
+
+    function calcDaysRemaining(dueDateStr) {
+      if (!dueDateStr) return { text: "ไม่ได้กำหนดวันส่ง", days: null, tone: "#64748b" };
+      const [y, m, d] = dueDateStr.split("-").map(Number);
+      const due = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((due - today) / 86400000);
+
+      if (diffDays > 2) return { text: `เหลืออีก ${diffDays} วัน`, days: diffDays, tone: "#16a34a" };
+      if (diffDays > 0) return { text: `เหลืออีก ${diffDays} วัน (ใกล้ถึง!)`, days: diffDays, tone: "#d97706" };
+      if (diffDays === 0) return { text: `ส่งวันนี้! (ครบกำหนด)`, days: 0, tone: "#dc2626" };
+      return { text: `เกินกำหนด ${Math.abs(diffDays)} วัน!`, days: diffDays, tone: "#b91c1c" };
+    }
+
+    function getCurrentActor() {
+      if (state.role === "ADMIN") {
+        return { id: "ADMIN", emoji: "👑", name: "แอดมิน" };
+      }
+      if (state.role === "USER" && state.userId && state.users[state.userId]) {
+        const u = state.users[state.userId];
+        return { id: u.id, emoji: u.fullEmoji, name: u.name };
+      }
+      return { id: "GUEST", emoji: "👀", name: "ผู้เยี่ยมชม" };
+    }
+
+    function getPersonDisplay(id, hideAdminName = false) {
+      if (id === "ADMIN") {
+        return { id: "ADMIN", emoji: "👑", name: hideAdminName ? "แอดมิน (ความลับ)" : "แอดมิน" };
+      }
+      const u = state.users[id];
+      if (u) return { id: u.id, emoji: u.fullEmoji, name: u.name };
+      return { id, emoji: "🧑❓", name: "ไม่ทราบชื่อ" };
+    }
+
+    function renderPersonChipHtml(id) {
+      const p = getPersonDisplay(id, true);
+      return `<button type="button" class="emoji-person-btn" onclick="event.stopPropagation(); inspectPerson('${escapeHtml(id)}')" data-help="แตะอีโมจิเพื่อดูว่าคนนี้คือใคร (ยกเว้นแอดมินที่จะเป็นความลับ!)">
+        <span>${escapeHtml(p.emoji)}</span>
+      </button>`;
+    }
+
+    function computeWordDiffHtml(oldText, newText) {
+      const a = String(oldText || "").split(/\s+/).filter(Boolean);
+      const b = String(newText || "").split(/\s+/).filter(Boolean);
+      if (a.length === 0 && b.length === 0) return "-";
+      const removed = a.filter(w => !b.includes(w));
+      const added = b.filter(w => !a.includes(w));
+      return `
+        <div><span class="diff-old">${escapeHtml(oldText || "(ว่าง)")}</span></div>
+        <div><span class="diff-new">${escapeHtml(newText || "(ว่าง)")}</span></div>
+        ${(removed.length || added.length) ? `<div style="font-size:11px; color:#475569; margin-top:3px;">
+          ${removed.length ? `ลบออก: <b>${escapeHtml(removed.join(", "))}</b> ` : ""}
+          ${added.length ? `เพิ่มเข้า: <b>${escapeHtml(added.join(", "))}</b>` : ""}
+        </div>` : ""}
+      `;
+    }
+
+    // =========================================================
+    // 6. PERMISSIONS & IDENTITY (Items 7, 11, 12, 18)
+    // =========================================================
+    function canCreateTask() {
+      if (state.role === "ADMIN") return true;
+      if (state.role === "USER" && state.users[state.userId]) {
+        return !!state.users[state.userId].permissions?.canCreate;
+      }
+      return false;
+    }
+
+    function canAssignOthers() {
+      if (state.role === "ADMIN") return true;
+      if (state.role === "USER" && state.users[state.userId]) {
+        return !!state.users[state.userId].permissions?.canAssign;
+      }
+      return false;
+    }
+
+    function canPassTask() {
+      if (state.role === "ADMIN") return true;
+      if (state.role === "USER" && state.users[state.userId]) {
+        return !!state.users[state.userId].permissions?.canPass;
+      }
+      return false;
+    }
+
+    function updateIdentityUI() {
+      const actor = getCurrentActor();
+      document.getElementById("identityText").textContent = `${actor.emoji} ${actor.name}`;
+      const isAdmin = state.role === "ADMIN";
+      document.getElementById("adminPanelCard").style.display = isAdmin ? "block" : "none";
+      document.getElementById("memberRequestCard").style.display = (state.role === "USER" && state.users[state.userId]) ? "block" : "none";
+    }
+
+    function openAdminLoginModal() {
+      document.getElementById("adminPinInput").value = "";
+      openModal("adminLoginModal");
+    }
+
+    function verifyAdminPin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === ADMIN_PIN) {
+        state.role = "ADMIN";
+        state.userId = "ADMIN";
+        localStorage.setItem("workfun_role", "ADMIN");
+        localStorage.setItem("workfun_userId", "ADMIN");
+        closeModal("adminLoginModal");
+        updateIdentityUI();
+        renderAll();
+        toast("👑 เข้าสู่ระบบแอดมินสำเร็จ!");
+      } else {
+        toast("❌ รหัสแอดมินไม่ถูกต้อง (รหัสคือ 0633)");
+      }
+    }
+
+    function selectUserIdentity(uid) {
+      if (!state.users[uid]) return;
+      state.role = "USER";
+      state.userId = uid;
+      localStorage.setItem("workfun_role", "USER");
+      localStorage.setItem("workfun_userId", uid);
+      updateIdentityUI();
+      renderAll();
+      const u = state.users[uid];
+      toast(`✅ สลับตัวตนเป็น ${u.fullEmoji} ${u.name}`);
+    }
+
+    function setGuestIdentity() {
+      state.role = "GUEST";
+      state.userId = "";
+      localStorage.setItem("workfun_role", "GUEST");
+      localStorage.setItem("workfun_userId", "");
+      updateIdentityUI();
+      renderAll();
+      toast("👀 เปลี่ยนเป็นโหมดผู้เยี่ยมชมแล้ว");
+    }
+
+    // Item 18: Secret Admin Check!
+    function inspectPerson(id) {
+      if (id === "ADMIN") {
+        if (state.role !== "ADMIN") {
+          document.getElementById("personModalTitle").textContent = "👑 ข้อมูลแอดมิน";
+          document.getElementById("personModalBody").innerHTML = `
+            <div style="text-align:center; padding:26px 10px;">
+              <div style="font-size:64px; margin-bottom:10px;">🤫</div>
+              <div style="font-size:26px; font-weight:900; color:#dc2626;">จุ๊จุ๊ ความลับ</div>
+              <p style="color:#64748b; margin-top:8px;">ข้อมูลของแอดมินไม่สามารถเปิดดูได้</p>
+            </div>
+          `;
+          openModal("personModal");
+          return;
+        }
+        document.getElementById("personModalTitle").textContent = "👑 ข้อมูลแอดมิน (มุมมองแอดมิน)";
+        document.getElementById("personModalBody").innerHTML = `
+          <div style="text-align:center; padding:16px;">
+            <div style="font-size:56px;">👑</div>
+            <h3 style="margin:6px 0;">แอดมินผู้ดูแลระบบ</h3>
+            <p style="color:#475569;">มีสิทธิ์สูงสุดในการสร้างผู้รับผิดชอบ อนุญาต/ล็อกการขอสิทธิ์ และจัดการทุกกล่องงาน</p>
+          </div>
+        `;
+        openModal("personModal");
+        return;
+      }
+
+      const u = state.users[id];
+      if (!u) {
+        toast("ไม่พบข้อมูลผู้รับผิดชอบนี้");
+        return;
+      }
+      const myTasks = Object.values(state.tasks).filter(t => (t.assignees || []).includes(id));
+      document.getElementById("personModalTitle").textContent = `👤 ข้อมูลผู้รับผิดชอบ`;
+      document.getElementById("personModalBody").innerHTML = `
+        <div style="text-align:center; padding:10px 0 14px; border-bottom:1px solid var(--border);">
+          <div style="font-size:64px; line-height:1.1;">${escapeHtml(u.fullEmoji)}</div>
+          <div style="font-size:22px; font-weight:900; margin-top:6px;">${escapeHtml(u.name)}</div>
+          <div class="row-wrap" style="justify-content:center; margin-top:8px;">
+            <span class="chip">${u.permissions?.canCreate ? "✅ สร้างงานได้" : "🔒 สร้างงานไม่ได้"}</span>
+            <span class="chip">${u.permissions?.canAssign ? "✅ มอบงานได้" : "🔒 มอบงานไม่ได้"}</span>
+            <span class="chip">${u.permissions?.canPass ? "✅ โยนงานได้" : "🔒 โยนงานไม่ได้"}</span>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <strong>📦 งานที่รับผิดชอบ (${myTasks.length} งาน):</strong>
+          ${myTasks.length ? myTasks.map(t => `
+            <div style="padding:8px 10px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; margin-top:6px; border-left:5px solid ${escapeHtml(t.color || '#3b82f6')};">
+              <div style="font-weight:800;">${escapeHtml(t.title)}</div>
+              <div style="font-size:12px; color:#64748b;">ส่ง: ${escapeHtml(formatThaiDate(t.dueDate))}</div>
+            </div>
+          `).join("") : `<p style="color:#64748b; font-size:13px;">ยังไม่มีงานที่รับผิดชอบ</p>`}
+        </div>
+        <button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="selectUserIdentity('${escapeHtml(u.id)}'); closeModal('personModal');">
+          🪪 สลับมาใช้งานเป็น ${escapeHtml(u.fullEmoji)} ${escapeHtml(u.name)}
+        </button>
+      `;
+      openModal("personModal");
+    }
+
+    // =========================================================
+    // 7. ADMIN: CREATE MEMBERS & PERMISSIONS (Items 7 & 11)
+    // =========================================================
+    function initSubEmojiGrid() {
+      const grid = document.getElementById("subEmojiGrid");
+      grid.innerHTML = SUB_EMOJIS.map(em => `
+        <button type="button" class="emoji-choice ${em === state.selectedSubEmoji ? 'selected' : ''}" onclick="pickSubEmoji('${em}')">${em}</button>
+      `).join("");
+      updateNewMemberEmojiPreview();
+    }
+
+    function pickSubEmoji(em) {
+      state.selectedSubEmoji = em;
+      document.getElementById("customSubEmoji").value = "";
+      initSubEmojiGrid();
+    }
+
+    function selectCustomSubEmoji(val) {
+      const clean = val.trim();
+      if (clean) {
+        state.selectedSubEmoji = Array.from(clean)[0];
+        updateNewMemberEmojiPreview();
+      }
+    }
+
+    function updateNewMemberEmojiPreview() {
+      document.getElementById("newMemberEmojiPreview").textContent = "🧑" + state.selectedSubEmoji;
+    }
+
+    async function createMember() {
+      if (state.role !== "ADMIN") return toast("เฉพาะแอดมินเท่านั้นที่สร้างผู้รับผิดชอบได้");
+      const name = document.getElementById("newMemberName").value.trim();
+      if (!name) return toast("กรุณากรอกชื่อผู้รับผิดชอบ");
+
+      const id = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const fullEmoji = "🧑" + state.selectedSubEmoji;
+      const newUser = {
+        id,
+        baseEmoji: "🧑",
+        subEmoji: state.selectedSubEmoji,
+        fullEmoji,
+        name,
+        permissions: { canCreate: false, canAssign: false, canPass: false },
+        requestPending: null,
+        requestLocked: false,
+        createdAt: Date.now()
+      };
+
+      state.users[id] = newUser;
+      await fbSet(`users/${id}`, newUser);
+      await appendActionLog({
+        actionType: "CREATE_USER",
+        arrowLabel: `สร้างผู้รับผิดชอบใหม่ ${fullEmoji} ${name}`,
+        targetIds: [id]
+      });
+
+      document.getElementById("newMemberName").value = "";
+      renderAll();
+      toast(`✅ สร้างผู้รับผิดชอบ ${fullEmoji} ${name} แล้ว`);
+    }
+
+    async function toggleUserPerm(uid, key) {
+      if (state.role !== "ADMIN") return;
+      const u = state.users[uid];
+      if (!u) return;
+      const perms = Object.assign({ canCreate: false, canAssign: false, canPass: false }, u.permissions);
+      perms[key] = !perms[key];
+      u.permissions = perms;
+      if (u.requestPending && perms[key]) {
+        u.requestPending[key] = false;
+      }
+      await fbUpdate(`users/${uid}`, { permissions: perms, requestPending: u.requestPending || null });
+
+      const permNames = { canCreate: "สร้างงานเอง", canAssign: "มอบงานเอง", canPass: "โยนงานเอง" };
+      await appendActionLog({
+        actionType: "PERMISSION",
+        arrowLabel: `${perms[key] ? "อนุญาต" : "ยกเลิกสิทธิ์"} "${permNames[key]}"`,
+        targetIds: [uid]
+      });
+      renderAll();
+    }
+
+    async function toggleUserRequestLock(uid) {
+      if (state.role !== "ADMIN") return;
+      const u = state.users[uid];
+      if (!u) return;
+      u.requestLocked = !u.requestLocked;
+      await fbUpdate(`users/${uid}`, { requestLocked: u.requestLocked });
+      toast(u.requestLocked ? `🔒 ล็อกการขอสิทธิ์ของ ${u.name} แล้ว` : `🔓 ปลดล็อกการขอสิทธิ์ของ ${u.name} แล้ว`);
+      renderTeamView();
+    }
+
+    async function toggleGlobalRequestLock() {
+      if (state.role !== "ADMIN") return;
+      state.settings.globalRequestLock = !state.settings.globalRequestLock;
+      await fbSet("settings/globalRequestLock", state.settings.globalRequestLock);
+      toast(state.settings.globalRequestLock ? "🔒 ล็อกการขอสิทธิ์ทั้งระบบแล้ว" : "🔓 ปลดล็อกการขอสิทธิ์ทั้งระบบแล้ว");
+      renderTeamView();
+    }
+
+    async function approveUserRequest(uid) {
+      if (state.role !== "ADMIN") return;
+      const u = state.users[uid];
+      if (!u || !u.requestPending) return;
+      const perms = Object.assign({ canCreate: false, canAssign: false, canPass: false }, u.permissions);
+      if (u.requestPending.canCreate) perms.canCreate = true;
+      if (u.requestPending.canAssign) perms.canAssign = true;
+      if (u.requestPending.canPass) perms.canPass = true;
+      u.permissions = perms;
+      u.requestPending = null;
+      await fbUpdate(`users/${uid}`, { permissions: perms, requestPending: null });
+      await appendActionLog({
+        actionType: "APPROVE_REQ",
+        arrowLabel: "อนุมัติคำขอสิทธิ์ ✅",
+        targetIds: [uid]
+      });
+      toast(`✅ อนุมัติสิทธิ์ให้ ${u.name} แล้ว`);
+      renderAll();
+    }
+
+    async function dismissUserRequest(uid, alsoLock = false) {
+      if (state.role !== "ADMIN") return;
+      const u = state.users[uid];
+      if (!u) return;
+      u.requestPending = null;
+      if (alsoLock) u.requestLocked = true;
+      await fbUpdate(`users/${uid}`, { requestPending: null, requestLocked: !!u.requestLocked });
+      toast(alsoLock ? `🔒 ปฏิเสธและล็อกไม่ให้ ${u.name} ขอเล่นแล้ว` : `ปฏิเสธคำขอของ ${u.name} แล้ว`);
+      renderAll();
+    }
+
+    async function submitPermissionRequest(permKey) {
+      if (state.role !== "USER" || !state.users[state.userId]) return;
+      const u = state.users[state.userId];
+      if (state.settings.globalRequestLock || u.requestLocked) {
+        return toast("🔒 แอดมินล็อกการขอสิทธิ์ไว้ ไม่สามารถส่งคำขอได้");
+      }
+      const req = Object.assign({}, u.requestPending || {});
+      req[permKey] = true;
+      req.requestedAt = Date.now();
+      u.requestPending = req;
+      await fbUpdate(`users/${u.id}`, { requestPending: req });
+      const labels = { canCreate: "สร้างงานเอง", canAssign: "มอบงานเอง", canPass: "โยนงานเอง" };
+      await appendActionLog({
+        actionType: "REQ_PERM",
+        arrowLabel: `เรียกร้องขอสิทธิ์ "${labels[permKey]}" 🙋`,
+        targetIds: ["ADMIN"]
+      });
+      toast("📩 ส่งคำขอสิทธิ์ไปยังแอดมินแล้ว!");
+      renderTeamView();
+    }
+
+    // =========================================================
+    // 8. TASKS: CREATE, EDIT, DIFF, COLOR, BLINK, THROW, IMAGES
+    // =========================================================
+    function initColorPalette() {
+      const box = document.getElementById("taskColorPalette");
+      box.innerHTML = TASK_COLORS.map(c => `
+        <button type="button" class="color-swatch ${c.hex === state.tempSelectedColor ? 'selected' : ''}"
+          style="background:${c.hex};" title="${c.name}" onclick="selectTaskColor('${c.hex}')"></button>
+      `).join("");
+    }
+
+    function selectTaskColor(hex) {
+      state.tempSelectedColor = hex;
+      initColorPalette();
+    }
+
+    function getAllKnownCategoryPaths() {
+      const map = {};
+      Object.values(state.categories || {}).forEach(c => {
+        if (Array.isArray(c.path) && c.path.length) {
+          map[c.path.join(" > ")] = c.path;
+        }
+      });
+      Object.values(state.tasks || {}).forEach(t => {
+        if (Array.isArray(t.categoryPath) && t.categoryPath.length) {
+          map[t.categoryPath.join(" > ")] = t.categoryPath;
+        }
+      });
+      return Object.keys(map).sort().map(k => ({ key: k, path: map[k] }));
+    }
+
+    function setCatBuilderMode(mode) {
+      state.catBuilderMode = mode;
+      document.getElementById("catModeRef").className = mode === "existing" ? "btn btn-sm btn-soft" : "btn btn-sm btn-outline";
+      document.getElementById("catModeNew").className = mode === "new" ? "btn btn-sm btn-soft" : "btn btn-sm btn-outline";
+      document.getElementById("catExistingPicker").style.display = mode === "existing" ? "block" : "none";
+      if (mode === "new") {
+        renderCategoryLevels([""]);
+      }
+    }
+
+    function populateExistingCategoryDropdown() {
+      const sel = document.getElementById("catExistingSelect");
+      const list = getAllKnownCategoryPaths();
+      sel.innerHTML = `<option value="">-- เลือกเส้นทางหมวดหมู่ที่มีอยู่ (${list.length}) --</option>` +
+        list.map(item => `<option value="${escapeHtml(item.key)}">📁 ${escapeHtml(item.key)}</option>`).join("");
+    }
+
+    function applyExistingCategory(key) {
+      if (!key) return;
+      const parts = key.split(" > ");
+      renderCategoryLevels(parts);
+    }
+
+    function renderCategoryLevels(levels) {
+      const box = document.getElementById("catLevelsList");
+      const arr = levels.length ? levels : [""];
+      box.innerHTML = arr.map((val, idx) => `
+        <div class="row-wrap" style="gap:6px;">
+          <span class="chip" style="min-width:66px; justify-content:center;">${idx === 0 ? "หมวดหลัก" : "หมวดย่อย " + idx}</span>
+          <input type="text" class="input cat-level-input" value="${escapeHtml(val)}" placeholder="เช่น ${idx === 0 ? 'หมวด A' : 'หมวดย่อย ' + idx}" style="flex:1;" />
+          ${arr.length > 1 ? `<button type="button" class="btn btn-sm btn-outline" onclick="removeCategoryLevel(${idx})">✖</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function getCategoryLevelsFromInputs() {
+      return Array.from(document.querySelectorAll(".cat-level-input"))
+        .map(el => el.value.trim())
+        .filter(Boolean);
+    }
+
+    function addCategoryLevelInput() {
+      const cur = getCategoryLevelsFromInputs();
+      cur.push("");
+      renderCategoryLevels(cur);
+    }
+
+    function removeCategoryLevel(idx) {
+      const cur = Array.from(document.querySelectorAll(".cat-level-input")).map(el => el.value);
+      cur.splice(idx, 1);
+      renderCategoryLevels(cur);
+    }
+
+    function updateDuePreview() {
+      const d = document.getElementById("taskDueDateInput").value;
+      const el = document.getElementById("dueDatePreview");
+      if (!d) {
+        el.textContent = "ยังไม่ได้เลือกวันส่งงาน";
+        return;
+      }
+      const rem = calcDaysRemaining(d);
+      el.innerHTML = `📆 ${escapeHtml(formatThaiDate(d))} • <span style="color:${rem.tone};">${escapeHtml(rem.text)}</span>`;
+    }
+
+    function handleTaskImagesUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 720;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+            state.tempTaskImages.push({
+              id: "img_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              name: file.name,
+              dataUrl,
+              width: w,
+              height: h
+            });
+            renderTempTaskImages();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = "";
+    }
+
+    function renderTempTaskImages() {
+      const box = document.getElementById("taskImagesPreview");
+      box.innerHTML = state.tempTaskImages.map((im, idx) => `
+        <div style="position:relative; flex-shrink:0;">
+          <img src="${im.dataUrl}" class="task-thumb" />
+          <button type="button" onclick="state.tempTaskImages.splice(${idx},1); renderTempTaskImages();"
+            style="position:absolute; top:-4px; right:-4px; width:22px; height:22px; border-radius:50%; background:#dc2626; color:#fff; font-size:12px; font-weight:800;">✖</button>
+        </div>
+      `).join("");
+    }
+
+    function openTaskModal(taskId = null) {
+      const isEdit = !!taskId;
+      if (!isEdit && !canCreateTask()) {
+        toast("🔒 คุณยังไม่มีสิทธิ์สร้างงาน (ขอสิทธิ์จากแอดมินที่แท็บ ทีม/ระบบ ได้)");
+        return;
+      }
+
+      document.getElementById("taskModalTitle").textContent = isEdit ? "✏️ แก้ไขกล่องงาน (บันทึกความต่าง)" : "➕ สร้างกล่องงานใหม่";
+      document.getElementById("editTaskId").value = taskId || "";
+
+      populateExistingCategoryDropdown();
+
+      const usersArr = Object.values(state.users);
+      const allowAssign = canAssignOthers();
+
+      if (isEdit && state.tasks[taskId]) {
+        const t = state.tasks[taskId];
+        document.getElementById("taskTitleInput").value = t.title || "";
+        document.getElementById("taskDescInput").value = t.description || "";
+        document.getElementById("taskDueDateInput").value = t.dueDate || "";
+        document.getElementById("taskDueTimeInput").value = t.dueTime || "";
+        document.getElementById("taskCategoryLabelInput").value = t.categoryLabel || "";
+        state.tempSelectedColor = t.color || "#3b82f6";
+        state.tempTaskImages = Array.isArray(t.images) ? JSON.parse(JSON.stringify(t.images)) : [];
+        renderCategoryLevels(Array.isArray(t.categoryPath) && t.categoryPath.length ? t.categoryPath : [""]);
+        renderAssigneeCheckboxes(usersArr, t.assignees || [], allowAssign);
+      } else {
+        document.getElementById("taskTitleInput").value = "";
+        document.getElementById("taskDescInput").value = "";
+        const tomorrow = new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10);
+        document.getElementById("taskDueDateInput").value = tomorrow;
+        document.getElementById("taskDueTimeInput").value = "17:00";
+        document.getElementById("taskCategoryLabelInput").value = "";
+        state.tempSelectedColor = TASK_COLORS[0].hex;
+        state.tempTaskImages = [];
+        setCatBuilderMode(getAllKnownCategoryPaths().length ? "existing" : "new");
+        renderCategoryLevels([""]);
+        const defaultAssign = (state.role === "USER" && state.userId) ? [state.userId] : [];
+        renderAssigneeCheckboxes(usersArr, defaultAssign, allowAssign);
+      }
+
+      initColorPalette();
+      updateDuePreview();
+      renderTempTaskImages();
+      openModal("taskModal");
+    }
+
+    function renderAssigneeCheckboxes(usersArr, selectedIds, allowAssign) {
+      const box = document.getElementById("taskAssigneesCheckboxes");
+      if (!usersArr.length) {
+        box.innerHTML = `<span style="font-size:13px; color:#64748b;">ยังไม่มีผู้รับผิดชอบ (แอดมินต้องสร้างในแท็บ ทีม/ระบบ ก่อน)</span>`;
+        return;
+      }
+      box.innerHTML = usersArr.map(u => {
+        const checked = selectedIds.includes(u.id);
+        const disabled = !allowAssign && u.id !== state.userId;
+        return `
+          <label style="display:inline-flex; align-items:center; gap:5px; padding:6px 10px; border-radius:999px; border:1.5px solid ${checked ? '#2563eb' : '#cbd5e1'}; background:${checked ? '#eff6ff' : '#fff'}; opacity:${disabled ? '0.5' : '1'}; font-weight:700; font-size:13px;">
+            <input type="checkbox" class="task-assignee-cb" value="${escapeHtml(u.id)}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} />
+            <span>${escapeHtml(u.fullEmoji)} ${escapeHtml(u.name)}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    async function saveTask() {
+      const editId = document.getElementById("editTaskId").value;
+      const title = document.getElementById("taskTitleInput").value.trim();
+      if (!title) return toast("กรุณาใส่ชื่องาน / โครงการ");
+
+      const description = document.getElementById("taskDescInput").value.trim();
+      const dueDate = document.getElementById("taskDueDateInput").value;
+      const dueTime = document.getElementById("taskDueTimeInput").value;
+      const categoryPath = getCategoryLevelsFromInputs();
+      const categoryLabel = document.getElementById("taskCategoryLabelInput").value.trim();
+      const assignees = Array.from(document.querySelectorAll(".task-assignee-cb:checked")).map(cb => cb.value);
+      const actor = getCurrentActor();
+      const now = Date.now();
+
+      // Register category path so next boxes can pick it easily (Item 9)
+      if (categoryPath.length) {
+        for (let i = 1; i <= categoryPath.length; i++) {
+          const sub = categoryPath.slice(0, i);
+          const catKey = btoa(unescape(encodeURIComponent(sub.join(" > ")))).replace(/[^a-zA-Z0-9]/g, "");
+          const catObj = { id: catKey, path: sub, updatedAt: now };
+          state.categories[catKey] = catObj;
+          fbSet(`categories/${catKey}`, catObj);
+        }
+      }
+
+      if (editId && state.tasks[editId]) {
+        const oldT = state.tasks[editId];
+        const changes = [];
+
+        if ((oldT.title || "") !== title) {
+          changes.push({ field: "title", label: "ชื่องาน", oldVal: oldT.title || "", newVal: title, isTextDiff: true });
+        }
+        if ((oldT.description || "") !== description) {
+          changes.push({ field: "description", label: "รายละเอียด", oldVal: oldT.description || "", newVal: description, isTextDiff: true });
+        }
+        if ((oldT.dueDate || "") !== dueDate || (oldT.dueTime || "") !== dueTime) {
+          changes.push({
+            field: "dueDate",
+            label: "วันส่งงาน",
+            oldVal: `${formatThaiDate(oldT.dueDate)} ${oldT.dueTime || ""}`,
+            newVal: `${formatThaiDate(dueDate)} ${dueTime || ""}`
+          });
+        }
+        if ((oldT.color || "") !== state.tempSelectedColor) {
+          changes.push({ field: "color", label: "สีกล่อง", oldVal: oldT.color, newVal: state.tempSelectedColor });
+        }
+        const oldCatStr = (oldT.categoryPath || []).join(" > ");
+        const newCatStr = categoryPath.join(" > ");
+        if (oldCatStr !== newCatStr || (oldT.categoryLabel || "") !== categoryLabel) {
+          changes.push({
+            field: "category",
+            label: "หมวดหมู่",
+            oldVal: oldCatStr + (oldT.categoryLabel ? ` (${oldT.categoryLabel})` : ""),
+            newVal: newCatStr + (categoryLabel ? ` (${categoryLabel})` : "")
+          });
+        }
+        const oldAss = (oldT.assignees || []).map(id => { const p = getPersonDisplay(id); return p.emoji + p.name; }).join(", ");
+        const newAss = assignees.map(id => { const p = getPersonDisplay(id); return p.emoji + p.name; }).join(", ");
+        if (oldAss !== newAss) {
+          changes.push({ field: "assignees", label: "ผู้รับผิดชอบ", oldVal: oldAss || "(ไม่มี)", newVal: newAss || "(ไม่มี)" });
+        }
+        if ((oldT.images || []).length !== state.tempTaskImages.length) {
+          changes.push({
+            field: "images",
+            label: "รูปภาพโครงการ",
+            oldVal: `${(oldT.images || []).length} รูป`,
+            newVal: `${state.tempTaskImages.length} รูป`
+          });
+        }
+
+        const diffHistory = Array.isArray(oldT.diffHistory) ? [...oldT.diffHistory] : [];
+        if (changes.length > 0) {
+          diffHistory.unshift({
+            id: "diff_" + now,
+            timestamp: now,
+            actorId: actor.id,
+            actorLabel: `${actor.emoji} ${actor.name}`,
+            changes
+          });
+        }
+
+        const updated = {
+          ...oldT,
+          title,
+          description,
+          dueDate,
+          dueTime,
+          color: state.tempSelectedColor,
+          categoryPath,
+          categoryLabel,
+          assignees,
+          images: state.tempTaskImages,
+          diffHistory,
+          updatedAt: now
+        };
+
+        state.tasks[editId] = updated;
+        await fbSet(`tasks/${editId}`, updated);
+        await appendActionLog({
+          actionType: "EDIT_TASK",
+          arrowLabel: `แก้ไขงาน 📦 ${title} (${changes.length} จุดเปลี่ยน)`,
+          targetIds: assignees.length ? assignees : [oldT.ownerId || "ADMIN"],
+          taskId: editId,
+          taskTitle: title
+        });
+        toast("✅ แก้ไขงานและบันทึกข้อมูลเปรียบเทียบแล้ว");
+      } else {
+        const id = "t_" + now + "_" + Math.random().toString(36).slice(2, 6);
+        const newTask = {
+          id,
+          title,
+          description,
+          color: state.tempSelectedColor,
+          categoryPath,
+          categoryLabel,
+          createdAt: now,
+          dueDate,
+          dueTime,
+          creatorId: actor.id,
+          ownerId: actor.id,
+          assignees,
+          alertStatus: assignees.length ? "blinking" : "none",
+          blinkTriggeredBy: actor.id,
+          images: state.tempTaskImages,
+          diffHistory: [],
+          status: "active",
+          updatedAt: now
+        };
+        state.tasks[id] = newTask;
+        await fbSet(`tasks/${id}`, newTask);
+        await appendActionLog({
+          actionType: "CREATE_TASK",
+          arrowLabel: `สร้างและส่งงาน 📦 ${title}`,
+          targetIds: assignees.length ? assignees : [actor.id],
+          taskId: id,
+          taskTitle: title
+        });
+        toast("🎉 สร้างกล่องงานใหม่เรียบร้อยแล้ว!");
+      }
+
+      closeModal("taskModal");
+      renderAll();
+    }
+
+    async function quickChangeTaskColor(taskId, hex) {
+      const t = state.tasks[taskId];
+      if (!t || t.color === hex) return;
+      const actor = getCurrentActor();
+      const diffHistory = Array.isArray(t.diffHistory) ? [...t.diffHistory] : [];
+      diffHistory.unshift({
+        id: "diff_" + Date.now(),
+        timestamp: Date.now(),
+        actorId: actor.id,
+        actorLabel: `${actor.emoji} ${actor.name}`,
+        changes: [{ field: "color", label: "สีกล่อง", oldVal: t.color, newVal: hex }]
+      });
+      t.color = hex;
+      t.diffHistory = diffHistory;
+      t.updatedAt = Date.now();
+      await fbUpdate(`tasks/${taskId}`, { color: hex, diffHistory, updatedAt: t.updatedAt });
+      await appendActionLog({
+        actionType: "COLOR",
+        arrowLabel: `เปลี่ยนสีกล่องงาน 🎨 ${t.title}`,
+        targetIds: t.assignees?.length ? t.assignees : [t.ownerId],
+        taskId,
+        taskTitle: t.title
+      });
+      renderAll();
+    }
+
+    // Item 1: Blinking -> Seen -> Red Border + Siren (Stop Blinking)
+    async function triggerTaskBlink(taskId, nextStatus) {
+      const t = state.tasks[taskId];
+      if (!t) return;
+      const actor = getCurrentActor();
+      t.alertStatus = nextStatus;
+      t.blinkTriggeredBy = actor.id;
+      t.updatedAt = Date.now();
+      await fbUpdate(`tasks/${taskId}`, {
+        alertStatus: nextStatus,
+        blinkTriggeredBy: actor.id,
+        updatedAt: t.updatedAt
+      });
+
+      const msgMap = {
+        blinking: `เปิดกระพริบแจ้งเตือน 🚨 ${t.title}`,
+        red_border: `รับทราบ/หยุดกระพริบ คงกรอบแดง 🚨 ${t.title}`,
+        none: `ปิดกรอบแจ้งเตือน ${t.title}`
+      };
+      await appendActionLog({
+        actionType: "ALERT",
+        arrowLabel: msgMap[nextStatus] || "อัปเดตสถานะแจ้งเตือน",
+        targetIds: t.assignees?.length ? t.assignees : [t.ownerId],
+        taskId,
+        taskTitle: t.title
+      });
+      renderAll();
+    }
+
+    function scheduleAutoAckBlink(task) {
+      if (task.alertStatus !== "blinking") return;
+      const actor = getCurrentActor();
+      // Only recipient (or someone other than who triggered the blink) auto-acknowledges when viewing!
+      const isRecipient = state.role === "USER" && (task.assignees || []).includes(state.userId);
+      const isOtherViewer = actor.id !== "GUEST" && task.blinkTriggeredBy && task.blinkTriggeredBy !== actor.id;
+      if (!isRecipient && !isOtherViewer) return;
+
+      if (blinkTimers[task.id]) return;
+      blinkTimers[task.id] = setTimeout(() => {
+        delete blinkTimers[task.id];
+        if (state.tasks[task.id] && state.tasks[task.id].alertStatus === "blinking") {
+          triggerTaskBlink(task.id, "red_border");
+        }
+      }, 2500);
+    }
+
+    async function toggleTaskStatus(taskId) {
+      const t = state.tasks[taskId];
+      if (!t) return;
+      const next = t.status === "done" ? "active" : "done";
+      const actor = getCurrentActor();
+      const diffHistory = Array.isArray(t.diffHistory) ? [...t.diffHistory] : [];
+      diffHistory.unshift({
+        id: "diff_" + Date.now(),
+        timestamp: Date.now(),
+        actorId: actor.id,
+        actorLabel: `${actor.emoji} ${actor.name}`,
+        changes: [{ field: "status", label: "สถานะงาน", oldVal: t.status === "done" ? "เสร็จแล้ว" : "กำลังทำ", newVal: next === "done" ? "เสร็จแล้ว" : "กำลังทำ" }]
+      });
+      t.status = next;
+      t.diffHistory = diffHistory;
+      t.updatedAt = Date.now();
+      await fbUpdate(`tasks/${taskId}`, { status: next, diffHistory, updatedAt: t.updatedAt });
+      await appendActionLog({
+        actionType: "STATUS",
+        arrowLabel: `${next === "done" ? "ทำเสร็จแล้ว ✅" : "เปิดงานใหม่ 🔄"} 📦 ${t.title}`,
+        targetIds: [t.ownerId || "ADMIN"],
+        taskId,
+        taskTitle: t.title
+      });
+      renderAll();
+    }
+
+    // Throw / Forward Task
+    function openThrowModal(taskId) {
+      if (!canPassTask()) {
+        toast("🔒 คุณยังไม่มีสิทธิ์โยนงานต่อ (ขอสิทธิ์จากแอดมินได้ที่แท็บ ทีม/ระบบ)");
+        return;
+      }
+      const t = state.tasks[taskId];
+      if (!t) return;
+      document.getElementById("throwTaskId").value = taskId;
+      document.getElementById("throwTaskTitle").textContent = `📦 งาน: ${t.title}`;
+      document.getElementById("throwNoteInput").value = "";
+
+      const usersArr = Object.values(state.users);
+      const box = document.getElementById("throwAssigneesList");
+      if (!usersArr.length) {
+        box.innerHTML = `<span style="color:#64748b; font-size:13px;">ยังไม่มีรายชื่อผู้รับผิดชอบในระบบ</span>`;
+      } else {
+        box.innerHTML = usersArr.map(u => {
+          const checked = (t.assignees || []).includes(u.id);
+          return `
+            <label style="display:inline-flex; align-items:center; gap:5px; padding:6px 10px; border-radius:999px; border:1.5px solid #cbd5e1; font-weight:700; font-size:13px;">
+              <input type="checkbox" class="throw-assignee-cb" value="${escapeHtml(u.id)}" ${checked ? "checked" : ""} />
+              <span>${escapeHtml(u.fullEmoji)} ${escapeHtml(u.name)}</span>
+            </label>
+          `;
+        }).join("");
+      }
+      openModal("throwModal");
+    }
+
+    async function confirmThrowTask() {
+      const taskId = document.getElementById("throwTaskId").value;
+      const t = state.tasks[taskId];
+      if (!t) return;
+      const targets = Array.from(document.querySelectorAll(".throw-assignee-cb:checked")).map(cb => cb.value);
+      if (!targets.length) return toast("กรุณาเลือกผู้รับผิดชอบอย่างน้อย 1 คน");
+
+      const note = document.getElementById("throwNoteInput").value.trim();
+      const shouldBlink = document.getElementById("throwBlinkCheck").checked;
+      const actor = getCurrentActor();
+
+      const oldAss = (t.assignees || []).map(id => { const p = getPersonDisplay(id); return p.emoji + p.name; }).join(", ");
+      const newAss = targets.map(id => { const p = getPersonDisplay(id); return p.emoji + p.name; }).join(", ");
+      const diffHistory = Array.isArray(t.diffHistory) ? [...t.diffHistory] : [];
+      diffHistory.unshift({
+        id: "diff_" + Date.now(),
+        timestamp: Date.now(),
+        actorId: actor.id,
+        actorLabel: `${actor.emoji} ${actor.name}`,
+        changes: [{ field: "assignees", label: "โยนงานส่งต่อ", oldVal: oldAss || "(ไม่มี)", newVal: newAss }]
+      });
+
+      t.assignees = targets;
+      t.ownerId = actor.id;
+      t.alertStatus = shouldBlink ? "blinking" : t.alertStatus;
+      t.blinkTriggeredBy = actor.id;
+      t.diffHistory = diffHistory;
+      t.updatedAt = Date.now();
+
+      await fbUpdate(`tasks/${taskId}`, {
+        assignees: targets,
+        ownerId: actor.id,
+        alertStatus: t.alertStatus,
+        blinkTriggeredBy: actor.id,
+        diffHistory,
+        updatedAt: t.updatedAt
+      });
+
+      await appendActionLog({
+        actionType: "THROW_TASK",
+        arrowLabel: `โยนงาน 📦 ${t.title}${note ? " (" + note + ")" : ""}`,
+        targetIds: targets,
+        taskId,
+        taskTitle: t.title
+      });
+
+      closeModal("throwModal");
+      renderAll();
+      toast("🚀 โยนงานส่งต่อเรียบร้อยแล้ว!");
+    }
+
+    function openDiffModal(taskId) {
+      const t = state.tasks[taskId];
+      if (!t) return;
+      const diffs = t.diffHistory || [];
+      const body = document.getElementById("diffModalBody");
+      if (!diffs.length) {
+        body.innerHTML = `<p style="text-align:center; color:#64748b;">กล่องงานนี้ยังไม่เคยถูกแก้ไขข้อมูล</p>`;
+      } else {
+        body.innerHTML = diffs.map(entry => `
+          <div class="card" style="padding:10px; margin-bottom:10px;">
+            <div style="font-size:12px; color:#475569; font-weight:700; margin-bottom:6px;">
+              🕒 ${escapeHtml(formatThaiDate(entry.timestamp, true))} • โดย ${escapeHtml(entry.actorLabel)}
+            </div>
+            ${entry.changes.map(c => `
+              <div class="diff-row">
+                <div style="font-weight:800; margin-bottom:3px;">📌 ${escapeHtml(c.label)}</div>
+                ${c.field === "color" ? `
+                  <div class="row-wrap">
+                    <span class="diff-old" style="background:${escapeHtml(c.oldVal)}; color:#fff;">สีเก่า</span>
+                    <span>➔</span>
+                    <span class="diff-new" style="background:${escapeHtml(c.newVal)}; color:#fff;">สีใหม่</span>
+                  </div>
+                ` : c.isTextDiff ? computeWordDiffHtml(c.oldVal, c.newVal) : `
+                  <div><span class="diff-old">${escapeHtml(c.oldVal)}</span></div>
+                  <div><span class="diff-new">${escapeHtml(c.newVal)}</span></div>
+                `}
+              </div>
+            `).join("")}
+          </div>
+        `).join("");
+      }
+      openModal("diffModal");
+    }
+
+    // =========================================================
+    // 9. IMMUTABLE ACTION LOGS + TEXT EXPORT/IMPORT (Item 8)
+    // =========================================================
+    async function appendActionLog({ actionType, arrowLabel, targetIds = [], taskId = "", taskTitle = "" }) {
+      const actor = getCurrentActor();
+      const now = Date.now();
+      const id = "log_" + now + "_" + Math.random().toString(36).slice(2, 6);
+
+      const resolvedTargets = targetIds.map(tid => {
+        const p = getPersonDisplay(tid, false);
+        return { id: tid, emoji: p.emoji, name: p.name };
+      });
+
+      const logItem = {
+        id,
+        timestamp: now,
+        actorId: actor.id,
+        actorEmoji: actor.emoji,
+        actorName: actor.name,
+        actionType,
+        arrowLabel,
+        targets: resolvedTargets,
+        taskId,
+        taskTitle
+      };
+
+      state.logs[id] = logItem;
+      await fbSet(`logs/${id}`, logItem);
+      state.logPlayerIndex = getSortedLogs().length - 1;
+      renderLogs();
+    }
+
+    function getSortedLogs() {
+      return Object.values(state.logs || {}).sort((a, b) => a.timestamp - b.timestamp);
+    }
+
+    function renderLogDiagramHtml(log) {
+      const actorLabel = log.actorId === "ADMIN" && state.role !== "ADMIN"
+        ? "👑 แอดมิน (ความลับ)"
+        : `${log.actorEmoji} ${log.actorName}`;
+
+      const targetsHtml = (log.targets || []).map(t => {
+        if (t.id === "ADMIN" && state.role !== "ADMIN") return "👑 แอดมิน (ความลับ)";
+        return `${t.emoji} ${t.name}`;
+      }).join(", ") || "🌐 ระบบ";
+
+      return `
+        <div class="arrow-diagram">
+          <div style="font-size:12px; color:#64748b; font-weight:700;">
+            🕒 ${escapeHtml(formatThaiDate(log.timestamp, true))}
+          </div>
+          <div class="arrow-endpoints">
+            <div class="actor-node" onclick="inspectPerson('${escapeHtml(log.actorId)}')">
+              ${escapeHtml(actorLabel)}
+            </div>
+            <div class="arrow-middle">
+              <div class="arrow-label">${escapeHtml(log.arrowLabel)}</div>
+              <div class="arrow-line"></div>
+            </div>
+            <div class="actor-node">
+              ${escapeHtml(targetsHtml)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function stepLog(delta) {
+      const logs = getSortedLogs();
+      if (!logs.length) return;
+      state.logPlayerIndex = Math.max(0, Math.min(logs.length - 1, state.logPlayerIndex + delta));
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const logs = getSortedLogs();
+      const counter = document.getElementById("logPlayerCounter");
+      const playerContent = document.getElementById("logPlayerContent");
+      const allList = document.getElementById("allLogsList");
+
+      if (!logs.length) {
+        counter.textContent = "0 / 0";
+        playerContent.innerHTML = `<p style="text-align:center; color:#64748b;">ยังไม่มีบันทึกการกระทำ</p>`;
+        allList.innerHTML = "";
+        return;
+      }
+
+      if (state.logPlayerIndex < 0) state.logPlayerIndex = 0;
+      if (state.logPlayerIndex >= logs.length) state.logPlayerIndex = logs.length - 1;
+
+      counter.textContent = `รายการที่ ${state.logPlayerIndex + 1} / ${logs.length}`;
+      playerContent.innerHTML = renderLogDiagramHtml(logs[state.logPlayerIndex]);
+
+      allList.innerHTML = [...logs].reverse().map((l, idx) => `
+        <div class="card" style="padding:10px;" onclick="state.logPlayerIndex=${logs.length - 1 - idx}; renderLogs();">
+          <div style="font-size:11px; color:#64748b; font-weight:700;">#${logs.length - idx} • ลบไม่ได้ 🔒</div>
+          ${renderLogDiagramHtml(l)}
+        </div>
+      `).join("");
+    }
+
+    function exportLogsAsText() {
+      const logs = getSortedLogs();
+      const lines = [
+        "==========================================",
+        "🎉 ทำงานสนุกจังเลย - บันทึกไทม์ไลน์การกระทำ",
+        "ส่งออกเมื่อ: " + formatThaiDate(Date.now(), true),
+        "==========================================",
+        ""
+      ];
+      logs.forEach((l, i) => {
+        const actorStr = l.actorId === "ADMIN" ? "👑 แอดมิน" : `${l.actorEmoji} ${l.actorName}`;
+        const targetStr = (l.targets || []).map(t => `${t.emoji} ${t.name}`).join(", ") || "🌐 ระบบ";
+        lines.push(`[#${i + 1}] ${formatThaiDate(l.timestamp, true)}`);
+        lines.push(`    ${actorStr}  ───( ${l.arrowLabel} )──▶  ${targetStr}`);
+        lines.push("");
+      });
+      lines.push("---WORKFUN_LOG_JSON_START---");
+      lines.push(JSON.stringify(logs));
+      lines.push("---WORKFUN_LOG_JSON_END---");
+
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      downloadBlob(blob, `ทำงานสนุกจังเลย_ประวัติ_${new Date().toISOString().slice(0, 10)}.txt`);
+      toast("💾 เซฟประวัติเป็นไฟล์ Text (.txt) แล้ว!");
+    }
+
+    function importLogsFromText(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const txt = String(e.target.result || "");
+        const match = txt.match(/---WORKFUN_LOG_JSON_START---\s*([\s\S]*?)\s*---WORKFUN_LOG_JSON_END---/);
+        if (match && match[1]) {
+          try {
+            state.importedLogs = JSON.parse(match[1]);
+            state.importedPlayerIndex = 0;
+            renderImportedLogModal();
+            openModal("txtImportModal");
+            return;
+          } catch (err) {}
+        }
+        // Fallback plain text display
+        document.getElementById("txtImportBody").innerHTML = `
+          <pre style="white-space:pre-wrap; font-family:inherit; font-size:13px; background:#f8fafc; padding:10px; border-radius:10px;">${escapeHtml(txt)}</pre>
+        `;
+        openModal("txtImportModal");
+      };
+      reader.readAsText(file, "UTF-8");
+      event.target.value = "";
+    }
+
+    function stepImportedLog(delta) {
+      if (!state.importedLogs.length) return;
+      state.importedPlayerIndex = Math.max(0, Math.min(state.importedLogs.length - 1, state.importedPlayerIndex + delta));
+      renderImportedLogModal();
+    }
+
+    function renderImportedLogModal() {
+      const logs = state.importedLogs;
+      const body = document.getElementById("txtImportBody");
+      if (!logs.length) {
+        body.innerHTML = "<p>ไม่พบรายการในไฟล์</p>";
+        return;
+      }
+      const cur = logs[state.importedPlayerIndex];
+      body.innerHTML = `
+        <div class="action-player-card">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <strong>📂 พรีวิวจากไฟล์ Text</strong>
+            <span class="chip">${state.importedPlayerIndex + 1} / ${logs.length}</span>
+          </div>
+          ${renderLogDiagramHtml(cur)}
+          <div class="row-wrap" style="justify-content:space-between;">
+            <button class="btn btn-sm btn-outline" onclick="stepImportedLog(-1)">◀ ก่อนหน้า</button>
+            <button class="btn btn-sm btn-primary" onclick="stepImportedLog(1)">ถัดไป ▶</button>
+          </div>
+        </div>
+        ${logs.map((l, idx) => `
+          <div class="card" style="padding:8px;" onclick="state.importedPlayerIndex=${idx}; renderImportedLogModal();">
+            ${renderLogDiagramHtml(l)}
+          </div>
+        `).join("")}
+      `;
+    }
+
+    // =========================================================
+    // 10. RENDERING: BOARD (LOCAL POSITIONS), TIMELINE, MIND MAP, TEAM
+    // =========================================================
+    function switchTab(tab) {
+      document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
+
+      if (tab === "timeline") renderTimeline();
+      if (tab === "mindmap") renderMindMap();
+      if (tab === "logs") renderLogs();
+      if (tab === "team") renderTeamView();
+    }
+
+    function setBoardLayout(mode, save = true) {
+      state.boardLayout = mode;
+      if (save) localStorage.setItem("workfun_boardLayout", mode);
+      document.getElementById("btnModeList").className = mode === "list" ? "btn btn-sm btn-soft" : "btn btn-sm btn-outline";
+      document.getElementById("btnModeFree").className = mode === "freeform" ? "btn btn-sm btn-soft" : "btn btn-sm btn-outline";
+      document.getElementById("boardListContainer").style.display = mode === "list" ? "block" : "none";
+      document.getElementById("boardFreeformWrap").style.display = mode === "freeform" ? "block" : "none";
+      renderBoard();
+    }
+
+    function saveLocalPositions() {
+      localStorage.setItem("workfun_local_positions_v1", JSON.stringify(state.localPositions));
+    }
+
+    function moveTaskOrderLocal(taskId, delta) {
+      const tasks = getFilteredTasks();
+      const idx = tasks.findIndex(t => t.id === taskId);
+      const targetIdx = idx + delta;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= tasks.length) return;
+      tasks.forEach((t, i) => {
+        if (!state.localPositions[t.id]) state.localPositions[t.id] = { x: 20 + (i % 3) * 285, y: 20 + Math.floor(i / 3) * 240, order: i };
+        state.localPositions[t.id].order = i;
+      });
+      const tmp = state.localPositions[tasks[idx].id].order;
+      state.localPositions[tasks[idx].id].order = state.localPositions[tasks[targetIdx].id].order;
+      state.localPositions[tasks[targetIdx].id].order = tmp;
+      saveLocalPositions();
+      renderBoard();
+    }
+
+    function getFilteredTasks() {
+      const q = (document.getElementById("filterSearch")?.value || "").trim().toLowerCase();
+      const catFilter = document.getElementById("filterCategory")?.value || "";
+      const assFilter = document.getElementById("filterAssignee")?.value || "";
+      const alertFilter = document.getElementById("filterAlert")?.value || "";
+
+      const list = Object.values(state.tasks || {}).filter(t => {
+        const catStr = (t.categoryPath || []).join(" > ");
+        if (q && !(t.title || "").toLowerCase().includes(q) && !(t.description || "").toLowerCase().includes(q) && !catStr.toLowerCase().includes(q) && !(t.categoryLabel || "").toLowerCase().includes(q)) {
+          return false;
+        }
+        if (catFilter && !catStr.startsWith(catFilter)) return false;
+        if (assFilter && !(t.assignees || []).includes(assFilter)) return false;
+        if (alertFilter === "alert" && t.alertStatus !== "blinking" && t.alertStatus !== "red_border") return false;
+        if (alertFilter === "active" && t.status === "done") return false;
+        if (alertFilter === "done" && t.status !== "done") return false;
+        return true;
+      });
+
+      return list.sort((a, b) => {
+        const oa = state.localPositions[a.id]?.order ?? 999999;
+        const ob = state.localPositions[b.id]?.order ?? 999999;
+        if (oa !== ob) return oa - ob;
+        return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+      });
+    }
+
+    function populateBoardFilters() {
+      const catSel = document.getElementById("filterCategory");
+      const curCat = catSel.value;
+      const cats = getAllKnownCategoryPaths();
+      catSel.innerHTML = `<option value="">📁 ทุกหมวดหมู่</option>` +
+        cats.map(c => `<option value="${escapeHtml(c.key)}">📁 ${escapeHtml(c.key)}</option>`).join("");
+      catSel.value = curCat;
+
+      const assSel = document.getElementById("filterAssignee");
+      const curAss = assSel.value;
+      assSel.innerHTML = `<option value="">👥 ทุกคน</option>` +
+        Object.values(state.users).map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.fullEmoji)} ${escapeHtml(u.name)}</option>`).join("");
+      assSel.value = curAss;
+    }
+
+    function buildTaskCardHtml(t, isFreeform = false) {
+      const expanded = !!state.expandedTasks[t.id];
+      const rem = calcDaysRemaining(t.dueDate);
+      const alertClass = t.alertStatus === "blinking" ? "alert-blinking" : (t.alertStatus === "red_border" ? "alert-red-border" : "");
+      const catStr = (t.categoryPath || []).join(" ➔ ");
+      const ownerDisp = getPersonDisplay(t.ownerId || t.creatorId || "ADMIN", true);
+      const diffCount = (t.diffHistory || []).length;
+
+      if (t.alertStatus === "blinking") {
+        scheduleAutoAckBlink(t);
+      }
+
+      return `
+        <div class="task-card ${expanded ? "expanded" : ""} ${alertClass} ${isFreeform ? "freeform-task-node" : ""}"
+             id="card_${escapeHtml(t.id)}"
+             ${isFreeform ? `data-drag-card="${escapeHtml(t.id)}"` : ""}
+             style="background:${t.status === 'done' ? '#f8fafc' : '#fff'};">
+          <div class="task-color-strip" style="background:${escapeHtml(t.color || '#3b82f6')};"></div>
+          <div class="task-header" onclick="toggleTaskExpand('${escapeHtml(t.id)}')">
+            <div class="task-top-row">
+              <div style="min-width:0; flex:1;">
+                ${catStr ? `<div style="font-size:11px; font-weight:700; color:#475569; margin-bottom:2px;">📁 ${escapeHtml(catStr)} ${t.categoryLabel ? `<span class="chip" style="padding:1px 6px; font-size:10px;">${escapeHtml(t.categoryLabel)}</span>` : ""}</div>` : ""}
+                <div class="task-title">${t.status === "done" ? "✅ " : ""}${escapeHtml(t.title)}</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline" onclick="event.stopPropagation(); toggleTaskExpand('${escapeHtml(t.id)}')" data-help="ปุ่มย่อ/ขยายกล่องงาน เพื่อดูรายละเอียด รูปภาพ และปุ่มจัดการ">
+                ${expanded ? "🔼 ย่อ" : "🔽 ขยาย"}
+              </button>
+            </div>
+
+            ${t.alertStatus === "blinking" ? `
+              <div class="siren-banner" onclick="event.stopPropagation(); triggerTaskBlink('${escapeHtml(t.id)}','red_border')" data-help="กำลังกระพริบแจ้งเตือน! แตะเพื่อรับทราบ (จะหยุดกระพริบและคงกรอบแดงไว้)">
+                🚨 กำลังกระพริบ! (แตะรับทราบ/หยุดกระพริบ)
+              </div>
+            ` : t.alertStatus === "red_border" ? `
+              <div class="siren-banner" style="background:#fef2f2;" data-help="รับทราบการกระพริบแล้ว หยุดกระพริบแต่คงกรอบแดงและไซเรนไว้">
+                🚨 เห็นแล้ว (คงกรอบแดง)
+              </div>
+            ` : ""}
+
+            <div class="row-wrap" style="justify-content:space-between; font-size:12px;">
+              <div>
+                <span style="font-weight:700; color:${rem.tone};">⏳ ${escapeHtml(rem.text)}</span>
+                <div style="color:#64748b;">ส่ง: ${escapeHtml(formatThaiDate(t.dueDate))} ${t.dueTime ? escapeHtml(t.dueTime) + " น." : ""}</div>
+              </div>
+              <div class="task-assignees-bar">
+                <span style="font-size:11px; color:#64748b;">เจ้าของ:</span>
+                ${renderPersonChipHtml(ownerDisp.id)}
+              </div>
+            </div>
+
+            <div class="task-assignees-bar">
+              <span style="font-size:12px; font-weight:700; color:#334155;">ผู้รับผิดชอบ:</span>
+              ${(t.assignees || []).length ? t.assignees.map(uid => renderPersonChipHtml(uid)).join("") : `<span style="font-size:12px; color:#94a3b8;">ยังไม่มี</span>`}
+            </div>
+          </div>
+
+          <div class="task-body">
+            ${t.description ? `<p style="margin:0 0 8px; white-space:pre-wrap; font-size:14px;">${escapeHtml(t.description)}</p>` : ""}
+            <div style="font-size:12px; color:#64748b; margin-bottom:8px;">
+              🕒 สร้างเมื่อ: ${escapeHtml(formatThaiDate(t.createdAt, true))}
+            </div>
+
+            ${(t.images || []).length ? `
+              <div style="margin-bottom:8px;">
+                <strong style="font-size:12px;">🖼️ รูปภาพโครงการ (แตะเพื่อซูม):</strong>
+                <div class="task-images-grid">
+                  ${t.images.map(im => `<img src="${im.dataUrl}" class="task-thumb" onclick="openImageLightbox('${im.dataUrl}')" />`).join("")}
+                </div>
+              </div>
+            ` : ""}
+
+            <!-- Quick Color Row (Item 1) -->
+            <div class="row-wrap" style="margin-bottom:8px;">
+              <span style="font-size:12px; font-weight:700;">🎨 เปลี่ยนสีกล่อง:</span>
+              ${TASK_COLORS.map(c => `
+                <button type="button" class="color-swatch ${c.hex === t.color ? 'selected' : ''}" style="width:24px; height:24px; background:${c.hex};"
+                  onclick="quickChangeTaskColor('${escapeHtml(t.id)}','${c.hex}')" data-help="เปลี่ยนสีกล่องงาน (จะซิงค์เปลี่ยนสีในเครื่องทุกคนด้วย)"></button>
+              `).join("")}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="row-wrap">
+              <button type="button" class="btn btn-sm btn-primary" onclick="openThrowModal('${escapeHtml(t.id)}')" data-help="โยนงานหรือส่งต่อกล่องงานนี้ให้ผู้รับผิดชอบคนอื่น">🚀 โยนงาน</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="openTaskModal('${escapeHtml(t.id)}')" data-help="แก้ไขข้อมูลกล่องงาน พร้อมบันทึกข้อมูลเก่า-ใหม่ไว้เทียบ">✏️ แก้ไข</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="openDiffModal('${escapeHtml(t.id)}')" data-help="เปิดดูข้อมูลเก่าเทียบกับข้อมูลใหม่ทุกครั้งที่มีการเปลี่ยนแปลง">🔍 เทียบเก่า-ใหม่ (${diffCount})</button>
+              ${t.alertStatus !== "blinking" ? `
+                <button type="button" class="btn btn-sm btn-danger" onclick="triggerTaskBlink('${escapeHtml(t.id)}','blinking')" data-help="สั่งให้กล่องงานนี้กระพริบแจ้งเตือนบนหน้าจอทุกคน จนกว่าผู้รับจะเห็นและคงกรอบแดงไว้">🚨 สั่งกระพริบ</button>
+              ` : `
+                <button type="button" class="btn btn-sm btn-warning" onclick="triggerTaskBlink('${escapeHtml(t.id)}','red_border')" data-help="หยุดกระพริบและคงกรอบแดง+ไซเรนไว้">🛑 คงกรอบแดง</button>
+              `}
+              ${t.alertStatus !== "none" ? `
+                <button type="button" class="btn btn-sm btn-outline" onclick="triggerTaskBlink('${escapeHtml(t.id)}','none')" data-help="ล้างกรอบแดงและสถานะไซเรนออก">ล้างแจ้งเตือน</button>
+              ` : ""}
+              <button type="button" class="btn btn-sm ${t.status === 'done' ? 'btn-outline' : 'btn-success'}" onclick="toggleTaskStatus('${escapeHtml(t.id)}')" data-help="เปลี่ยนสถานะเป็นทำเสร็จแล้ว หรือเปิดงานใหม่อีกครั้ง">
+                ${t.status === "done" ? "🔄 เปิดใหม่" : "✅ เสร็จแล้ว"}
+              </button>
+              ${!isFreeform ? `
+                <button type="button" class="btn btn-sm btn-outline" onclick="moveTaskOrderLocal('${escapeHtml(t.id)}', -1)" data-help="เลื่อนกล่องนี้ขึ้นด้านบน (มีผลเฉพาะเครื่องของคุณเท่านั้น ไม่กระทบคนอื่น)">⬆️</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="moveTaskOrderLocal('${escapeHtml(t.id)}', 1)" data-help="เลื่อนกล่องนี้ลงด้านล่าง (มีผลเฉพาะเครื่องของคุณเท่านั้น ไม่กระทบคนอื่น)">⬇️</button>
+              ` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleTaskExpand(taskId) {
+      state.expandedTasks[taskId] = !state.expandedTasks[taskId];
+      const t = state.tasks[taskId];
+      if (t && t.alertStatus === "blinking") {
+        // When user expands/touches blinking box, transition to red_border (stop blinking, keep red border + siren)
+        triggerTaskBlink(taskId, "red_border");
+      } else {
+        renderBoard();
+      }
+    }
+
+    function renderBoard() {
+      populateBoardFilters();
+      const tasks = getFilteredTasks();
+      const blinkCount = Object.values(state.tasks).filter(t => t.alertStatus === "blinking").length;
+      const badge = document.getElementById("badgeBlink");
+      badge.style.display = blinkCount > 0 ? "inline-flex" : "none";
+      badge.textContent = blinkCount;
+
+      if (state.boardLayout === "list") {
+        const box = document.getElementById("boardListContainer");
+        if (!tasks.length) {
+          box.innerHTML = `<div class="card" style="text-align:center; color:#64748b; padding:30px;">ยังไม่มีกล่องงาน กดปุ่ม <b>"➕ สร้างงาน"</b> เพื่อเริ่มต้นได้เลย!</div>`;
+        } else {
+          box.innerHTML = tasks.map(t => buildTaskCardHtml(t, false)).join("");
+        }
+      } else {
+        const canvas = document.getElementById("freeformCanvas");
+        if (!tasks.length) {
+          canvas.innerHTML = `<div class="card" style="position:absolute; left:20px; top:20px; width:280px;">ยังไม่มีกล่องงาน</div>`;
+          return;
+        }
+        canvas.innerHTML = tasks.map((t, i) => {
+          const pos = state.localPositions[t.id] || {
+            x: 20 + (i % 3) * 285,
+            y: 20 + Math.floor(i / 3) * 250
+          };
+          return `<div style="position:absolute; left:${pos.x}px; top:${pos.y}px;">${buildTaskCardHtml(t, true)}</div>`;
+        }).join("");
+        bindFreeformCardDrags();
+      }
+    }
+
+    function bindFreeformCardDrags() {
+      document.querySelectorAll("[data-drag-card]").forEach(el => {
+        const taskId = el.getAttribute("data-drag-card");
+        const wrapper = el.parentElement;
+        let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+        const onStart = (cx, cy) => {
+          dragging = true;
+          startX = cx;
+          startY = cy;
+          origLeft = parseFloat(wrapper.style.left) || 0;
+          origTop = parseFloat(wrapper.style.top) || 0;
+        };
+
+        const onMove = (cx, cy) => {
+          if (!dragging) return;
+          const sc = zoomControllers.freeform?.scale || 1;
+          const nx = Math.max(0, origLeft + (cx - startX) / sc);
+          const ny = Math.max(0, origTop + (cy - startY) / sc);
+          wrapper.style.left = nx + "px";
+          wrapper.style.top = ny + "px";
+        };
+
+        const onEnd = () => {
+          if (!dragging) return;
+          dragging = false;
+          state.localPositions[taskId] = {
+            ...(state.localPositions[taskId] || {}),
+            x: Math.round(parseFloat(wrapper.style.left) || 0),
+            y: Math.round(parseFloat(wrapper.style.top) || 0)
+          };
+          saveLocalPositions();
+        };
+
+        el.addEventListener("touchstart", (e) => {
+          if (e.target.closest("button") || e.touches.length !== 1) return;
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        el.addEventListener("touchmove", (e) => {
+          if (!dragging || e.touches.length !== 1) return;
+          e.preventDefault();
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+        el.addEventListener("touchend", onEnd);
+
+        el.addEventListener("mousedown", (e) => {
+          if (e.target.closest("button")) return;
+          onStart(e.clientX, e.clientY);
+          const mm = (ev) => onMove(ev.clientX, ev.clientY);
+          const mu = () => {
+            onEnd();
+            window.removeEventListener("mousemove", mm);
+            window.removeEventListener("mouseup", mu);
+          };
+          window.addEventListener("mousemove", mm);
+          window.addEventListener("mouseup", mu);
+        });
+      });
+    }
+
+    // Item 6: Timeline View
+    function renderTimeline() {
+      const canvas = document.getElementById("timelineCanvas");
+      const tasks = Object.values(state.tasks || {});
+      if (!tasks.length) {
+        canvas.innerHTML = `<div style="padding:30px; color:#64748b; font-weight:700;">ยังไม่มีงานสำหรับแสดงบนไทม์ไลน์</div>`;
+        return;
+      }
+
+      const dayMs = 86400000;
+      const now = new Date();
+      const todayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+      let minMs = todayMs;
+      let maxMs = todayMs + 7 * dayMs;
+
+      const parsed = tasks.map(t => {
+        const cDate = new Date(t.createdAt || now.getTime());
+        const startMs = new Date(cDate.getFullYear(), cDate.getMonth(), cDate.getDate()).getTime();
+        let endMs = startMs + dayMs;
+        if (t.dueDate) {
+          const [y, m, d] = t.dueDate.split("-").map(Number);
+          endMs = new Date(y, m - 1, d).getTime();
+        }
+        if (endMs < startMs) endMs = startMs;
+        minMs = Math.min(minMs, startMs);
+        maxMs = Math.max(maxMs, endMs + dayMs);
+        return { task: t, startMs, endMs };
+      });
+
+      const totalDays = Math.max(7, Math.ceil((maxMs - minMs) / dayMs) + 2);
+      const pxPerDay = 90;
+      const totalWidth = Math.max(900, totalDays * pxPerDay);
+      canvas.style.width = totalWidth + "px";
+
+      const todayX = ((todayMs - minMs) / dayMs) * pxPerDay;
+
+      let headerDatesHtml = `<div style="position:relative; height:36px; border-bottom:2px solid #cbd5e1; margin-bottom:10px;">`;
+      for (let i = 0; i <= totalDays; i += 1) {
+        const dMs = minMs + i * dayMs;
+        const d = new Date(dMs);
+        const left = i * pxPerDay;
+        headerDatesHtml += `
+          <div style="position:absolute; left:${left}px; font-size:11px; font-weight:700; color:#475569; border-left:1px solid #cbd5e1; padding-left:4px; height:32px;">
+            ${d.getDate()} ${THAI_MONTHS[d.getMonth()]}
+          </div>
+        `;
+      }
+      headerDatesHtml += `</div>`;
+
+      const rowsHtml = parsed.map(({ task, startMs, endMs }) => {
+        const left = ((startMs - minMs) / dayMs) * pxPerDay;
+        const width = Math.max(150, ((endMs - startMs) / dayMs) * pxPerDay + 30);
+        const rem = calcDaysRemaining(task.dueDate);
+        const emojis = (task.assignees || []).map(id => getPersonDisplay(id).emoji).join("");
+        return `
+          <div class="timeline-row">
+            <div class="timeline-bar" style="left:${left}px; width:${width}px; background:${escapeHtml(task.color || '#3b82f6')}22; border-color:${escapeHtml(task.color || '#3b82f6')};"
+                 onclick="switchTab('board'); state.expandedTasks['${escapeHtml(task.id)}']=true; renderBoard();">
+              <span>📌 ${escapeHtml(task.title)} ${emojis ? "• " + escapeHtml(emojis) : ""}</span>
+              <span style="margin-left:10px; color:${rem.tone};">${escapeHtml(rem.text)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      canvas.innerHTML = `
+        <div class="timeline-today-line" style="left:${todayX + 20}px;">
+          <span style="background:#ef4444; color:#fff; font-size:10px; font-weight:800; padding:2px 6px; border-radius:6px; position:absolute; top:2px; left:4px; white-space:nowrap;">วันนี้</span>
+        </div>
+        ${headerDatesHtml}
+        ${rowsHtml}
+      `;
+    }
+
+    // Item 10: Mind Map Root Tree
+    function renderMindMap() {
+      const canvas = document.getElementById("mindmapCanvas");
+      const tasks = Object.values(state.tasks || {});
+
+      const rootNode = { name: "🌳 ทำงานสนุกจังเลย", children: {}, tasks: [], assignees: new Set() };
+
+      tasks.forEach(t => {
+        const path = (Array.isArray(t.categoryPath) && t.categoryPath.length) ? t.categoryPath : ["(ไม่มีหมวดหมู่)"];
+        let cur = rootNode;
+        (t.assignees || []).forEach(uid => cur.assignees.add(uid));
+        path.forEach(seg => {
+          if (!cur.children[seg]) {
+            cur.children[seg] = { name: seg, children: {}, tasks: [], assignees: new Set() };
+          }
+          cur = cur.children[seg];
+          (t.assignees || []).forEach(uid => cur.assignees.add(uid));
+        });
+        cur.tasks.push(t);
+      });
+
+      function countNodeTasks(node) {
+        let total = node.tasks.length;
+        Object.values(node.children).forEach(ch => { total += countNodeTasks(ch); });
+        return total;
+      }
+
+      function renderTreeHtml(node, isRoot = false) {
+        const total = countNodeTasks(node);
+        const assEmojis = Array.from(node.assignees).map(id => getPersonDisplay(id).emoji).join(" ");
+        const childKeys = Object.keys(node.children);
+
+        return `
+          <div class="tree-node-wrap">
+            <div class="tree-box" style="${isRoot ? 'background:#dbeafe; border-color:#2563eb;' : 'background:#f8fafc; border-color:#64748b;'}">
+              <div>${isRoot ? "" : "📁 "}${escapeHtml(node.name)}</div>
+              <div style="font-size:11px; color:#475569; margin-top:3px;">
+                รวม ${total} งาน ${assEmojis ? "• " + escapeHtml(assEmojis) : ""}
+              </div>
+            </div>
+            ${(childKeys.length || node.tasks.length) ? `
+              <div class="tree-children">
+                ${childKeys.map(k => `<div class="tree-branch">${renderTreeHtml(node.children[k])}</div>`).join("")}
+                ${node.tasks.map(t => {
+                  const ems = (t.assignees || []).map(id => getPersonDisplay(id).emoji).join(" ");
+                  const rem = calcDaysRemaining(t.dueDate);
+                  return `
+                    <div class="tree-branch">
+                      <div class="tree-box" style="border-color:${escapeHtml(t.color || '#3b82f6')}; background:#fff; cursor:pointer;"
+                           onclick="switchTab('board'); state.expandedTasks['${escapeHtml(t.id)}']=true; renderBoard();">
+                        <div>${t.alertStatus === 'blinking' || t.alertStatus === 'red_border' ? '🚨 ' : '📦 '}${escapeHtml(t.title)}</div>
+                        <div style="font-size:11px; color:${rem.tone}; margin-top:2px;">${escapeHtml(rem.text)}</div>
+                        ${ems ? `<div style="font-size:14px; margin-top:2px;">${escapeHtml(ems)}</div>` : ""}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      canvas.innerHTML = renderTreeHtml(rootNode, true);
+    }
+
+    // Team & Admin View
+    function renderTeamView() {
+      updateIdentityUI();
+      const actor = getCurrentActor();
+      const idBox = document.getElementById("currentIdentityBox");
+      idBox.innerHTML = `
+        <div class="row-wrap" style="padding:10px; border-radius:12px; background:#eff6ff; border:1.5px solid #bfdbfe;">
+          <span style="font-size:28px;">${escapeHtml(actor.emoji)}</span>
+          <div>
+            <div style="font-weight:800;">กำลังใช้งานเป็น: ${escapeHtml(actor.name)}</div>
+            <div style="font-size:12px; color:#475569;">${state.role === "ADMIN" ? "สิทธิ์แอดมินสูงสุด" : state.role === "USER" ? "สมาชิกผู้รับผิดชอบ" : "โหมดผู้เยี่ยมชม (ดูอย่างเดียว)"}</div>
+          </div>
+        </div>
+      `;
+
+      // Pending requests badge
+      const users = Object.values(state.users || {});
+      const pendingCount = users.filter(u => u.requestPending).length;
+      const reqBadge = document.getElementById("badgeReq");
+      reqBadge.style.display = (state.role === "ADMIN" && pendingCount > 0) ? "inline-flex" : "none";
+      reqBadge.textContent = pendingCount;
+
+      // Global lock button
+      const globalBtn = document.getElementById("btnGlobalLock");
+      if (globalBtn) {
+        globalBtn.className = state.settings.globalRequestLock ? "btn btn-sm btn-danger" : "btn btn-sm btn-outline";
+        globalBtn.textContent = state.settings.globalRequestLock ? "🔒 กำลังล็อกทั้งระบบ" : "🔓 เปิดรับคำขอปกติ";
+      }
+
+      // Member Request Card
+      if (state.role === "USER" && state.users[state.userId]) {
+        const me = state.users[state.userId];
+        const locked = state.settings.globalRequestLock || me.requestLocked;
+        const reqBox = document.getElementById("memberRequestContent");
+        if (locked) {
+          reqBox.innerHTML = `<div style="padding:10px; border-radius:10px; background:#fee2e2; color:#991b1b; font-weight:700;">🔒 แอดมินได้ล็อกการขอสิทธิ์ของคุณไว้ชั่วคราว</div>`;
+        } else {
+          reqBox.innerHTML = `
+            <div class="row-wrap">
+              <button class="btn btn-sm ${me.permissions?.canCreate ? 'btn-success' : 'btn-outline'}" ${me.permissions?.canCreate ? 'disabled' : ''} onclick="submitPermissionRequest('canCreate')">
+                ${me.permissions?.canCreate ? '✅ สร้างงานได้แล้ว' : '🙋 ขอสิทธิ์สร้างงานเอง'}
+              </button>
+              <button class="btn btn-sm ${me.permissions?.canAssign ? 'btn-success' : 'btn-outline'}" ${me.permissions?.canAssign ? 'disabled' : ''} onclick="submitPermissionRequest('canAssign')">
+                ${me.permissions?.canAssign ? '✅ มอบงานได้แล้ว' : '🙋 ขอสิทธิ์มอบงานเอง'}
+              </button>
+              <button class="btn btn-sm ${me.permissions?.canPass ? 'btn-success' : 'btn-outline'}" ${me.permissions?.canPass ? 'disabled' : ''} onclick="submitPermissionRequest('canPass')">
+                ${me.permissions?.canPass ? '✅ โยนงานได้แล้ว' : '🙋 ขอสิทธิ์โยนงานเอง'}
+              </button>
+            </div>
+            ${me.requestPending ? `<div style="font-size:12px; color:#d97706; font-weight:700; margin-top:6px;">⏳ ส่งคำขอถึงแอดมินแล้ว รออนุมัติ...</div>` : ""}
+          `;
+        }
+      }
+
+      // Admin Manage Members List
+      const adminList = document.getElementById("adminMembersManageList");
+      if (state.role === "ADMIN") {
+        adminList.innerHTML = users.length ? users.map(u => `
+          <div class="card" style="margin-bottom:8px; padding:10px;">
+            <div class="row-wrap" style="justify-content:space-between; margin-bottom:8px;">
+              <strong style="font-size:16px;">${escapeHtml(u.fullEmoji)} ${escapeHtml(u.name)}</strong>
+              <button class="btn btn-sm ${u.requestLocked ? 'btn-danger' : 'btn-outline'}" onclick="toggleUserRequestLock('${escapeHtml(u.id)}')">
+                ${u.requestLocked ? "🔒 ล็อกขอสิทธิ์อยู่" : "🔓 อนุญาตให้ขอ"}
+              </button>
+            </div>
+            ${u.requestPending ? `
+              <div style="background:#fef3c7; border:1px solid #f59e0b; padding:8px; border-radius:10px; margin-bottom:8px;">
+                <div style="font-size:12px; font-weight:800; color:#92400e; margin-bottom:4px;">
+                  🙋 ขอสิทธิ์: ${u.requestPending.canCreate ? "สร้างงาน " : ""}${u.requestPending.canAssign ? "มอบงาน " : ""}${u.requestPending.canPass ? "โยนงาน" : ""}
+                </div>
+                <div class="row-wrap">
+                  <button class="btn btn-sm btn-success" onclick="approveUserRequest('${escapeHtml(u.id)}')">✅ อนุมัติ</button>
+                  <button class="btn btn-sm btn-outline" onclick="dismissUserRequest('${escapeHtml(u.id)}', false)">❌ ปฏิเสธ</button>
+                  <button class="btn btn-sm btn-danger" onclick="dismissUserRequest('${escapeHtml(u.id)}', true)">🔒 ปฏิเสธ+ล็อกกันกดเล่น</button>
+                </div>
+              </div>
+            ` : ""}
+            <div class="row-wrap">
+              <button class="btn btn-sm ${u.permissions?.canCreate ? 'btn-success' : 'btn-outline'}" onclick="toggleUserPerm('${escapeHtml(u.id)}','canCreate')">
+                ${u.permissions?.canCreate ? "✅" : "⬜"} สร้างงานเอง
+              </button>
+              <button class="btn btn-sm ${u.permissions?.canAssign ? 'btn-success' : 'btn-outline'}" onclick="toggleUserPerm('${escapeHtml(u.id)}','canAssign')">
+                ${u.permissions?.canAssign ? "✅" : "⬜"} มอบงานเอง
+              </button>
+              <button class="btn btn-sm ${u.permissions?.canPass ? 'btn-success' : 'btn-outline'}" onclick="toggleUserPerm('${escapeHtml(u.id)}','canPass')">
+                ${u.permissions?.canPass ? "✅" : "⬜"} โยนงานเอง
+              </button>
+            </div>
+          </div>
+        `).join("") : `<p style="font-size:13px; color:#475569; margin:0;">ยังไม่มีผู้รับผิดชอบ สร้างได้จากฟอร์มด้านบน</p>`;
+      }
+
+      // Directory List (Item 18)
+      const dirList = document.getElementById("teamDirectoryList");
+      dirList.innerHTML = users.length ? users.map(u => `
+        <div class="card" style="padding:10px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;" onclick="inspectPerson('${escapeHtml(u.id)}')">
+          <div class="row-wrap">
+            <span style="font-size:28px;">${escapeHtml(u.fullEmoji)}</span>
+            <div>
+              <div style="font-weight:800;">${escapeHtml(u.name)}</div>
+              <div style="font-size:11px; color:#64748b;">
+                ${u.permissions?.canCreate ? "สร้าง✔ " : ""}${u.permissions?.canAssign ? "มอบ✔ " : ""}${u.permissions?.canPass ? "โยน✔" : ""}
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-soft" onclick="event.stopPropagation(); selectUserIdentity('${escapeHtml(u.id)}')">เลือกใช้ตัวตนนี้</button>
+        </div>
+      `).join("") : `<p style="color:#64748b; font-size:13px;">ยังไม่มีผู้รับผิดชอบในระบบ</p>`;
+    }
+
+    function renderAll() {
+      renderBoard();
+      if (document.getElementById("view-timeline").classList.contains("active")) renderTimeline();
+      if (document.getElementById("view-mindmap").classList.contains("active")) renderMindMap();
+      renderLogs();
+      renderTeamView();
+    }
+
+    // =========================================================
+    // 11. EXPORT EVERYTHING TO EXCEL (.XLSX) WITH IMAGES
+    // =========================================================
+    async function exportAllToExcel() {
+      if (typeof ExcelJS === "undefined") {
+        return toast("❌ ไม่สามารถโหลดไลบรารี ExcelJS ได้ กรุณาตรวจสอบอินเทอร์เน็ต");
+      }
+      toast("⏳ กำลังสร้างไฟล์ Excel พร้อมฝังรูปภาพโครงการ...");
+      try {
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = "ทำงานสนุกจังเลย";
+        workbook.created = new Date();
+
+        // Sheet 1: Tasks + Embedded Images
+        const wsTasks = workbook.addWorksheet("รายการงานและรูปภาพ");
+        wsTasks.columns = [
+          { header: "รหัสงาน", key: "id", width: 18 },
+          { header: "ชื่องาน / โครงการ", key: "title", width: 28 },
+          { header: "รายละเอียด", key: "desc", width: 34 },
+          { header: "หมวดหมู่", key: "cat", width: 26 },
+          { header: "สีกล่อง", key: "color", width: 12 },
+          { header: "วันสร้างงาน", key: "created", width: 24 },
+          { header: "วันส่งงาน", key: "due", width: 24 },
+          { header: "เวลาที่เหลือ", key: "rem", width: 20 },
+          { header: "ผู้รับผิดชอบ", key: "assignees", width: 26 },
+          { header: "สถานะแจ้งเตือน", key: "alert", width: 18 },
+          { header: "สถานะงาน", key: "status", width: 14 },
+          { header: "รูปภาพโครงการ 1", key: "img1", width: 18 },
+          { header: "รูปภาพโครงการ 2", key: "img2", width: 18 },
+          { header: "รูปภาพโครงการ 3", key: "img3", width: 18 }
+        ];
+        wsTasks.getRow(1).font = { bold: true };
+
+        const tasks = Object.values(state.tasks || {});
+        tasks.forEach((t, idx) => {
+          const rowIndex = idx + 2; // 1-based Excel row
+          const assStr = (t.assignees || []).map(id => {
+            const p = getPersonDisplay(id);
+            return `${p.emoji} ${p.name}`;
+          }).join(", ");
+          const rem = calcDaysRemaining(t.dueDate);
+
+          const row = wsTasks.addRow({
+            id: t.id,
+            title: t.title || "",
+            desc: t.description || "",
+            cat: (t.categoryPath || []).join(" > ") + (t.categoryLabel ? ` (${t.categoryLabel})` : ""),
+            color: t.color || "",
+            created: formatThaiDate(t.createdAt, true),
+            due: `${formatThaiDate(t.dueDate)} ${t.dueTime || ""}`,
+            rem: rem.text,
+            assignees: assStr,
+            alert: t.alertStatus === "blinking" ? "กำลังกระพริบ 🚨" : t.alertStatus === "red_border" ? "คงกรอบแดง 🚨" : "ปกติ",
+            status: t.status === "done" ? "เสร็จแล้ว" : "กำลังทำ",
+            img1: "", img2: "", img3: ""
+          });
+
+          const imgs = Array.isArray(t.images) ? t.images : [];
+          if (imgs.length > 0) {
+            row.height = 95;
+            imgs.slice(0, 3).forEach((im, imIdx) => {
+              const parts = String(im.dataUrl || "").split(",");
+              if (parts.length === 2) {
+                const ext = im.dataUrl.includes("image/png") ? "png" : "jpeg";
+                const imageId = workbook.addImage({ base64: parts[1], extension: ext });
+                wsTasks.addImage(imageId, {
+                  tl: { col: 11 + imIdx, row: rowIndex - 1 },
+                  ext: { width: 115, height: 115 }
+                });
+              }
+            });
+          }
+        });
+
+        // Sheet 2: Users
+        const wsUsers = workbook.addWorksheet("ผู้รับผิดชอบและสิทธิ์");
+        wsUsers.columns = [
+          { header: "อีโมจิ", key: "emoji", width: 12 },
+          { header: "ชื่อ", key: "name", width: 24 },
+          { header: "สร้างงานเองได้", key: "canCreate", width: 16 },
+          { header: "มอบงานเองได้", key: "canAssign", width: 16 },
+          { header: "โยนงานเองได้", key: "canPass", width: 16 },
+          { header: "ล็อกการขอสิทธิ์", key: "locked", width: 16 }
+        ];
+        wsUsers.getRow(1).font = { bold: true };
+        Object.values(state.users || {}).forEach(u => {
+          wsUsers.addRow({
+            emoji: u.fullEmoji,
+            name: u.name,
+            canCreate: u.permissions?.canCreate ? "อนุญาต" : "ไม่อนุญาต",
+            canAssign: u.permissions?.canAssign ? "อนุญาต" : "ไม่อนุญาต",
+            canPass: u.permissions?.canPass ? "อนุญาต" : "ไม่อนุญาต",
+            locked: u.requestLocked ? "ล็อก" : "ปกติ"
+          });
+        });
+
+        // Sheet 3: Action Logs
+        const wsLogs = workbook.addWorksheet("ประวัติการกระทำ");
+        wsLogs.columns = [
+          { header: "วันเวลา", key: "time", width: 26 },
+          { header: "ผู้กระทำ", key: "actor", width: 22 },
+          { header: "การกระทำ (บนลูกศร)", key: "action", width: 40 },
+          { header: "ผู้รับผล/เป้าหมาย", key: "targets", width: 28 }
+        ];
+        wsLogs.getRow(1).font = { bold: true };
+        getSortedLogs().forEach(l => {
+          wsLogs.addRow({
+            time: formatThaiDate(l.timestamp, true),
+            actor: l.actorId === "ADMIN" ? "👑 แอดมิน" : `${l.actorEmoji} ${l.actorName}`,
+            action: l.arrowLabel,
+            targets: (l.targets || []).map(t => `${t.emoji} ${t.name}`).join(", ")
+          });
+        });
+
+        // Sheet 4: Diff History
+        const wsDiff = workbook.addWorksheet("ประวัติการเปลี่ยนแปลง");
+        wsDiff.columns = [
+          { header: "ชื่องาน", key: "task", width: 24 },
+          { header: "เวลาแก้ไข", key: "time", width: 24 },
+          { header: "ผู้แก้ไข", key: "actor", width: 20 },
+          { header: "หัวข้อที่เปลี่ยน", key: "field", width: 18 },
+          { header: "ข้อมูลเก่า", key: "oldVal", width: 30 },
+          { header: "ข้อมูลใหม่", key: "newVal", width: 30 }
+        ];
+        wsDiff.getRow(1).font = { bold: true };
+        tasks.forEach(t => {
+          (t.diffHistory || []).forEach(entry => {
+            entry.changes.forEach(c => {
+              wsDiff.addRow({
+                task: t.title,
+                time: formatThaiDate(entry.timestamp, true),
+                actor: entry.actorLabel,
+                field: c.label,
+                oldVal: c.oldVal,
+                newVal: c.newVal
+              });
+            });
+          });
+        });
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        downloadBlob(blob, `ทำงานสนุกจังเลย_ข้อมูลทั้งหมด_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        toast("🎉 ส่งออกไฟล์ Excel (.xlsx) พร้อมรูปภาพสำเร็จแล้ว!");
+      } catch (err) {
+        console.error(err);
+        toast("❌ เกิดข้อผิดพลาดในการสร้างไฟล์ Excel: " + err.message);
+      }
+    }
+
+    // =========================================================
+    // 12. MODALS, LIGHTBOX, DOWNLOAD & TOAST
+    // =========================================================
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openImageLightbox(dataUrl) {
+      document.getElementById("lightboxImg").src = dataUrl;
+      openModal("imageModal");
+      setTimeout(() => zoomControllers.image.reset(), 50);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+        a.remove();
+      }, 1000);
+    }
+
+    function toast(msg) {
+      const box = document.getElementById("toastBox");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+  </script>
+</body>
+</html>
