@@ -1,6 +1,28 @@
+<!-- [TOC]
+- HEAD_META : ส่วนหัวเอกสาร เมตาแท็ก และสคริปต์ไลบรารีภายนอก (Firebase, ExcelJS)
+- CSS_BASE : สไตล์พื้นฐาน ตัวแปรสี โครงสร้างหลัก ส่วนหัว โหมดช่วยเหลือ และแถบนำทางล่าง
+- CSS_COMPONENTS : สไตล์การ์ด ปุ่ม ช่องกรอกข้อมูล ชิป กล่องงาน แอนิเมชันกระพริบ และรูปภาพ
+- CSS_VIEWS_AND_MODALS : สไตล์พื้นที่ซูม ไทม์ไลน์ Mind Map ไดอะแกรมลูกศร Diff โมดอล และ Toast
+- HTML_HEADER : ส่วนหัวแอป แถบตัวตน ปุ่มช่วยเหลือ และแบนเนอร์โหมดอธิบาย
+- HTML_VIEW_BOARD : หน้ากระดานโยนงาน ตัวกรอง และพื้นที่จัดวางแบบเรียงการ์ด/อิสระ
+- HTML_VIEW_TIMELINE : หน้าไทม์ไลน์วันสร้างถึงวันส่งงานพร้อมปุ่มซูม
+- HTML_VIEW_MINDMAP : หน้า Mind Map รากต้นไม้หมวดหมู่งานพร้อมปุ่มซูม
+- HTML_VIEW_LOGS : หน้าประวัติการกระทำแบบลูกศรอีโมจิ ตัวเล่นย้อนหลัง และเซฟ/โหลดไฟล์ Text
+- HTML_VIEW_TEAM : หน้าจัดการตัวตน ส่งออก Excel ขอสิทธิ์ แผงควบคุมแอดมิน และรายชื่อสมาชิก
+- HTML_BOTTOM_NAV : แถบนำทางหลักด้านล่างหน้าจอ
+- HTML_MODALS : กล่องแจ้งเตือน Toast และหน้าต่างโมดอลทั้งหมด
+- JS_CONFIG_STATE_INIT : ตั้งค่า Firebase สถานะแอป การเชื่อมต่อเรียลไทม์ และแคชในเครื่อง
+- JS_GESTURES_ZOOM_HELP : ป้องกันดึงรีเฟรช คลาส PinchZoomController และระบบตัวช่วย (?)
+- JS_UTILS_IDENTITY_TEAM : ฟังก์ชันวันที่ไทย คำนวณวันเหลือ สิทธิ์ ตัวตน แอดมิน และสมาชิก
+- JS_TASK_FORM_AND_ACTIONS : สร้าง/แก้ไขงาน หมวดหมู่ซ้อน รูปภาพ กระพริบ โยนงาน และเทียบ Diff
+- JS_LOGS_AND_TEXT_IO : บันทึกเหตุการณ์ลูกศรอีโมจิ ตัวเล่นประวัติ และส่งออก/นำเข้าไฟล์ Text
+- JS_VIEWS_RENDER : สลับแท็บ เรนเดอร์กระดานงาน ลากอิสระ ไทม์ไลน์ Mind Map และหน้าทีม
+- JS_EXCEL_AND_UI_HELPERS : ส่งออกข้อมูลและรูปภาพเป็น Excel และฟังก์ชันจัดการโมดอล/ดาวน์โหลด
+[/TOC] -->
 <!DOCTYPE html>
 <html lang="th">
 <head>
+<!-- [BLOCK:HEAD_META] -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ทำงานสนุกจังเลย - โปรแกรมโยนงาน</title>
@@ -8,7 +30,9 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" crossorigin="anonymous"></script>
+<!-- [/BLOCK:HEAD_META] -->
 
+<!-- [BLOCK:CSS_BASE] -->
   <style>
     :root {
       --bg: #f1f5f9;
@@ -247,7 +271,11 @@
       justify-content: center;
       padding: 0 4px;
     }
+  </style>
+<!-- [/BLOCK:CSS_BASE] -->
 
+<!-- [BLOCK:CSS_COMPONENTS] -->
+  <style>
     .card {
       background: var(--surface);
       border-radius: var(--radius);
@@ -339,8 +367,34 @@
       box-shadow: var(--shadow);
       margin-bottom: 12px;
       overflow: hidden;
-      transition: box-shadow 0.2s ease;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
       position: relative;
+    }
+
+    .task-card.has-stars {
+      border-color: #eab308;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.22), var(--shadow);
+    }
+
+    .task-card.fire-level-1 {
+      border: 2.5px solid #fb923c;
+      box-shadow: 0 0 10px rgba(251, 146, 60, 0.28), var(--shadow);
+    }
+    .task-card.fire-level-2 {
+      border: 2.5px solid #f97316;
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.36), var(--shadow);
+    }
+    .task-card.fire-level-3 {
+      border: 3px solid #ea580c;
+      box-shadow: 0 0 14px rgba(234, 88, 12, 0.45), var(--shadow);
+    }
+    .task-card.fire-level-4 {
+      border: 3.5px solid #dc2626;
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.5), var(--shadow);
+    }
+    .task-card.fire-level-5 {
+      border: 4px solid #b91c1c;
+      box-shadow: 0 0 22px 2px rgba(220, 38, 38, 0.65), var(--shadow);
     }
 
     .task-card.alert-blinking {
@@ -372,6 +426,79 @@
     .task-color-strip {
       height: 8px;
       width: 100%;
+    }
+
+    .priority-badges-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .star-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1.5px solid #facc15;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .fire-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1.5px solid #fb923c;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .priority-control-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      margin-bottom: 8px;
+    }
+
+    .priority-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .priority-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      font-weight: 900;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .priority-btn:active {
+      background: #dbeafe;
+      transform: scale(0.92);
     }
 
     .task-header {
@@ -456,7 +583,11 @@
       border: 1.5px solid #cbd5e1;
       flex-shrink: 0;
     }
+  </style>
+<!-- [/BLOCK:CSS_COMPONENTS] -->
 
+<!-- [BLOCK:CSS_VIEWS_AND_MODALS] -->
+  <style>
     .zoom-viewport {
       position: relative;
       width: 100%;
@@ -723,6 +854,47 @@
       display: flex;
     }
 
+    .modal-backdrop.startup-backdrop {
+      z-index: 70;
+      align-items: center;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.76);
+      backdrop-filter: blur(4px);
+    }
+
+    .startup-sheet {
+      border-radius: 22px !important;
+      max-height: 90dvh !important;
+    }
+
+    .identity-choice-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      margin-bottom: 8px;
+      text-align: left;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .identity-choice-card:active {
+      transform: scale(0.98);
+    }
+    .identity-choice-card.last-used {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .identity-choice-emoji {
+      font-size: 30px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
     @media (min-width: 640px) {
       .modal-backdrop {
         align-items: center;
@@ -828,9 +1000,11 @@
       text-align: center;
     }
   </style>
+<!-- [/BLOCK:CSS_VIEWS_AND_MODALS] -->
 </head>
 <body>
   <div class="app-shell">
+<!-- [BLOCK:HTML_HEADER] -->
     <header class="app-header">
       <div class="brand">
         <span class="brand-logo">🎉</span>
@@ -851,8 +1025,10 @@
       <span>❓ โหมดอธิบายเปิดอยู่: แตะปุ่มใดก็ได้บนหน้าจอเพื่อดูวิธีใช้งาน</span>
       <button class="btn btn-sm btn-outline" onclick="toggleHelpMode()">ปิดโหมด ?</button>
     </div>
+<!-- [/BLOCK:HTML_HEADER] -->
 
     <main class="app-main" id="appMain">
+<!-- [BLOCK:HTML_VIEW_BOARD] -->
       <section class="view-section active" id="view-board">
         <div class="card">
           <div class="section-title">
@@ -910,7 +1086,9 @@
           </div>
         </div>
       </section>
+<!-- [/BLOCK:HTML_VIEW_BOARD] -->
 
+<!-- [BLOCK:HTML_VIEW_TIMELINE] -->
       <section class="view-section" id="view-timeline">
         <div class="card">
           <div class="section-title">
@@ -933,7 +1111,9 @@
           </div>
         </div>
       </section>
+<!-- [/BLOCK:HTML_VIEW_TIMELINE] -->
 
+<!-- [BLOCK:HTML_VIEW_MINDMAP] -->
       <section class="view-section" id="view-mindmap">
         <div class="card">
           <div class="section-title">
@@ -956,7 +1136,9 @@
           </div>
         </div>
       </section>
+<!-- [/BLOCK:HTML_VIEW_MINDMAP] -->
 
+<!-- [BLOCK:HTML_VIEW_LOGS] -->
       <section class="view-section" id="view-logs">
         <div class="card">
           <div class="section-title">
@@ -987,7 +1169,9 @@
 
         <div id="allLogsList"></div>
       </section>
+<!-- [/BLOCK:HTML_VIEW_LOGS] -->
 
+<!-- [BLOCK:HTML_VIEW_TEAM] -->
       <section class="view-section" id="view-team">
         <div class="card">
           <div class="section-title">
@@ -1074,8 +1258,10 @@
           <div id="teamDirectoryList"></div>
         </div>
       </section>
+<!-- [/BLOCK:HTML_VIEW_TEAM] -->
     </main>
 
+<!-- [BLOCK:HTML_BOTTOM_NAV] -->
     <nav class="bottom-nav">
       <button class="nav-item active" id="nav-board" onclick="switchTab('board')" data-help="แท็บกระดานงาน: ดูงานทั้งหมด สร้างงาน ย่อขยาย กระพริบ เปลี่ยนสี และโยนงาน">
         <span class="nav-icon">📋</span>
@@ -1100,9 +1286,38 @@
         <span class="nav-badge" id="badgeReq" style="display:none;">0</span>
       </button>
     </nav>
+<!-- [/BLOCK:HTML_BOTTOM_NAV] -->
   </div>
 
+<!-- [BLOCK:HTML_MODALS] -->
   <div class="toast-box" id="toastBox"></div>
+
+  <div class="modal-backdrop startup-backdrop" id="startupIdentityModal">
+    <div class="modal-sheet startup-sheet">
+      <div class="modal-header" style="background:linear-gradient(135deg,#1d4ed8,#4f46e5); color:#fff;">
+        <span>👋 ยินดีต้อนรับสู่ "ทำงานสนุกจังเลย"</span>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 12px; font-weight:700; color:#334155;">
+          เลือกตัวตนของคุณก่อนเข้าใช้งานระบบ:
+        </p>
+
+        <div class="row-wrap" style="margin-bottom:12px;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="chooseStartupAdmin()">
+            👑 เข้าด้วยแอดมิน (0633)
+          </button>
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="chooseStartupGuest()">
+            👀 เข้าด้วยผู้เยี่ยมชม
+          </button>
+        </div>
+
+        <div style="font-size:13px; font-weight:800; color:#475569; margin-bottom:8px;">
+          👥 หรือเลือกชื่อสมาชิกผู้รับผิดชอบ:
+        </div>
+        <div id="startupIdentityList"></div>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="taskModal">
     <div class="modal-sheet">
@@ -1178,6 +1393,40 @@
           <div id="taskAssigneesCheckboxes" class="row-wrap"></div>
         </div>
 
+        <div class="field-group card" id="taskPrioritySection" style="background:#fffbeb; border-color:#fde68a; margin-bottom:12px;">
+          <div class="field-label">
+            <span>⭐🔥 ติดดาว (ความสำคัญ) และติดไฟ (ความร้อน)</span>
+            <button type="button" class="q-badge" onclick="showHelp('กำหนดจำนวนดาวเพื่อบอกระดับความสำคัญ และจำนวนไฟเพื่อบอกระดับความร้อนแรงของงาน (เฉพาะแอดมินหรือผู้ที่ได้รับสิทธิ์ติดดาว/ติดไฟ)')">?</button>
+          </div>
+          <div class="row-wrap">
+            <div style="flex:1; min-width:130px;">
+              <label class="field-label" style="font-size:12px;">⭐ จำนวนดาว</label>
+              <select class="select" id="taskStarsInput">
+                <option value="0">0 - ไม่ติดดาว</option>
+                <option value="1">1 - ⭐ สำคัญ</option>
+                <option value="2">2 - ⭐⭐ สำคัญมาก</option>
+                <option value="3">3 - ⭐⭐⭐ สำคัญสูง</option>
+                <option value="4">4 - ⭐⭐⭐⭐ สำคัญมากที่สุด</option>
+                <option value="5">5 - ⭐⭐⭐⭐⭐ สูงสุด</option>
+              </select>
+            </div>
+            <div style="flex:1; min-width:130px;">
+              <label class="field-label" style="font-size:12px;">🔥 จำนวนไฟ</label>
+              <select class="select" id="taskFiresInput">
+                <option value="0">0 - ปกติ</option>
+                <option value="1">1 - 🔥 เริ่มร้อน</option>
+                <option value="2">2 - 🔥🔥 ร้อนปานกลาง</option>
+                <option value="3">3 - 🔥🔥🔥 ร้อนมาก</option>
+                <option value="4">4 - 🔥🔥🔥🔥 ร้อนจัด</option>
+                <option value="5">5 - 🔥🔥🔥🔥🔥 ไฟลุกสุดขีด!</option>
+              </select>
+            </div>
+          </div>
+          <div id="taskPriorityLockedNote" style="display:none; margin-top:6px; font-size:12px; color:#b45309; font-weight:700;">
+            🔒 เฉพาะแอดมินหรือผู้ที่มีสิทธิ์ "ติดดาว/ติดไฟ" เท่านั้นที่ปรับได้
+          </div>
+        </div>
+
         <div class="field-group">
           <label class="field-label">
             <span>🖼️ รูปภาพประจำโครงการ (บันทึกเข้า Excel ด้วย)</span>
@@ -1237,7 +1486,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="adminLoginModal">
+  <div class="modal-backdrop" id="adminLoginModal" style="z-index:80;">
     <div class="modal-sheet">
       <div class="modal-header">
         <span>🔑 เข้าสู่ระบบแอดมิน</span>
@@ -1249,6 +1498,24 @@
           <input type="password" inputmode="numeric" class="input" id="adminPinInput" placeholder="กรอกรหัสแอดมิน..." />
         </div>
         <button class="btn btn-primary" style="width:100%;" onclick="verifyAdminPin()">🔓 ยืนยันเข้าสู่ระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editMemberModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span>✏️ แก้ไขชื่อสมาชิก</span>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('editMemberModal')">✖</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editMemberId" />
+        <div style="text-align:center; font-size:48px; margin-bottom:8px;" id="editMemberEmojiDisplay">🧑💻</div>
+        <div class="field-group">
+          <label class="field-label">ชื่อสมาชิกใหม่</label>
+          <input type="text" class="input" id="editMemberNameInput" placeholder="กรอกชื่อสมาชิก..." />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="saveEditMember()">💾 บันทึกชื่อสมาชิก</button>
       </div>
     </div>
   </div>
@@ -1309,7 +1576,9 @@
       <div class="modal-body" id="txtImportBody"></div>
     </div>
   </div>
+<!-- [/BLOCK:HTML_MODALS] -->
 
+<!-- [BLOCK:JS_CONFIG_STATE_INIT] -->
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyDK0-G9epgXt9G2mVZ878HeogXU4L5w99Q",
@@ -1345,6 +1614,7 @@
     const state = {
       role: localStorage.getItem("workfun_role") || "GUEST",
       userId: localStorage.getItem("workfun_userId") || "",
+      identityChosenInSession: false,
       boardLayout: localStorage.getItem("workfun_boardLayout") || "list",
       helpMode: false,
       tasks: {},
@@ -1360,6 +1630,8 @@
       selectedSubEmoji: "💻",
       tempTaskImages: [],
       tempSelectedColor: "#3b82f6",
+      tempTaskStars: 0,
+      tempTaskFires: 0,
       catBuilderMode: "existing"
     };
 
@@ -1376,6 +1648,7 @@
       updateIdentityUI();
       setBoardLayout(state.boardLayout, false);
       renderAll();
+      openStartupIdentityModal();
     });
 
     function initFirebase() {
@@ -1395,6 +1668,9 @@
           state.users = snap.val() || {};
           saveLocalCache();
           renderAll();
+          if (document.getElementById("startupIdentityModal")?.classList.contains("open")) {
+            renderStartupIdentityList();
+          }
         }, (err) => handleFbError(err));
 
         rootRef.child("tasks").on("value", (snap) => {
@@ -1460,6 +1736,9 @@
           state.categories = parsed.categories || {};
           state.settings = parsed.settings || { globalRequestLock: false };
           renderAll();
+          if (document.getElementById("startupIdentityModal")?.classList.contains("open")) {
+            renderStartupIdentityList();
+          }
         }
       } catch (e) {}
     }
@@ -1490,6 +1769,23 @@
       return false;
     }
 
+    async function fbRemove(path) {
+      if (rootRef) {
+        try {
+          await rootRef.child(path).remove();
+          return true;
+        } catch (e) {
+          console.error(e);
+          toast("❌ ลบข้อมูลบนคลาวด์ไม่สำเร็จ: " + e.message);
+        }
+      }
+      return false;
+    }
+  </script>
+<!-- [/BLOCK:JS_CONFIG_STATE_INIT] -->
+
+<!-- [BLOCK:JS_GESTURES_ZOOM_HELP] -->
+  <script>
     function initPreventPullToRefresh() {
       let startY = 0;
       document.addEventListener("touchstart", (e) => {
@@ -1688,7 +1984,11 @@
       document.getElementById("btnHelpModalTurnOff").style.display = fromInspector ? "inline-flex" : "none";
       openModal("helpModal");
     }
+  </script>
+<!-- [/BLOCK:JS_GESTURES_ZOOM_HELP] -->
 
+<!-- [BLOCK:JS_UTILS_IDENTITY_TEAM] -->
+  <script>
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -1700,6 +2000,135 @@
 
     const THAI_DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
     const THAI_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+
+    const THAI_FIXED_HOLIDAYS = {
+      "01-01": "วันขึ้นปีใหม่",
+      "04-06": "วันจักรี",
+      "04-13": "วันสงกรานต์",
+      "04-14": "วันสงกรานต์",
+      "04-15": "วันสงกรานต์",
+      "05-01": "วันแรงงานแห่งชาติ",
+      "05-04": "วันฉัตรมงคล",
+      "06-03": "วันเฉลิมฯ พระราชินี",
+      "07-28": "วันเฉลิมฯ ร.10",
+      "08-12": "วันแม่แห่งชาติ",
+      "10-13": "วันนวมินทรมหาราช",
+      "10-23": "วันปิยมหาราช",
+      "12-05": "วันพ่อแห่งชาติ",
+      "12-10": "วันรัฐธรรมนูญ",
+      "12-31": "วันสิ้นปี"
+    };
+
+    const THAI_SPECIAL_HOLIDAYS = {
+      "2025-02-12": "วันมาฆบูชา",
+      "2025-04-07": "ชดเชยวันจักรี",
+      "2025-05-05": "ชดเชยวันฉัตรมงคล",
+      "2025-05-09": "วันพืชมงคล",
+      "2025-05-11": "วันวิสาขบูชา",
+      "2025-05-12": "ชดเชยวันวิสาขบูชา",
+      "2025-06-02": "วันหยุดราชการพิเศษ",
+      "2025-07-10": "วันอาสาฬหบูชา",
+      "2025-07-11": "วันเข้าพรรษา",
+      "2025-08-11": "วันหยุดราชการพิเศษ",
+      "2026-01-02": "วันหยุดราชการพิเศษ",
+      "2026-03-03": "วันมาฆบูชา",
+      "2026-05-13": "วันพืชมงคล",
+      "2026-05-31": "วันวิสาขบูชา",
+      "2026-06-01": "ชดเชยวันวิสาขบูชา",
+      "2026-07-29": "วันอาสาฬหบูชา",
+      "2026-07-30": "วันเข้าพรรษา",
+      "2026-12-07": "ชดเชยวันพ่อแห่งชาติ",
+      "2027-02-21": "วันมาฆบูชา",
+      "2027-02-22": "ชดเชยวันมาฆบูชา",
+      "2027-05-03": "ชดเชยวันแรงงานแห่งชาติ",
+      "2027-05-20": "วันวิสาขบูชา",
+      "2027-07-18": "วันอาสาฬหบูชา",
+      "2027-07-19": "วันเข้าพรรษา",
+      "2027-07-20": "ชดเชยวันอาสาฬหบูชา",
+      "2027-10-25": "ชดเชยวันปิยมหาราช",
+      "2027-12-06": "ชดเชยวันพ่อแห่งชาติ"
+    };
+
+    const _holidayYearCache = {};
+
+    function toIsoDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getThaiHolidayMapForYear(year) {
+      if (_holidayYearCache[year]) return _holidayYearCache[year];
+      const map = {};
+
+      Object.keys(THAI_FIXED_HOLIDAYS).forEach(mmdd => {
+        map[`${year}-${mmdd}`] = THAI_FIXED_HOLIDAYS[mmdd];
+      });
+
+      Object.keys(THAI_SPECIAL_HOLIDAYS).forEach(iso => {
+        if (iso.startsWith(`${year}-`)) {
+          map[iso] = THAI_SPECIAL_HOLIDAYS[iso];
+        }
+      });
+
+      const hasExplicitComp = year >= 2025 && year <= 2027;
+      if (!hasExplicitComp) {
+        Object.keys(THAI_FIXED_HOLIDAYS).forEach(mmdd => {
+          const [mm, dd] = mmdd.split("-").map(Number);
+          const dt = new Date(year, mm - 1, dd);
+          const dow = dt.getDay();
+          if (dow === 0 || dow === 6) {
+            const comp = new Date(dt);
+            comp.setDate(comp.getDate() + (dow === 6 ? 2 : 1));
+            while (comp.getDay() === 0 || comp.getDay() === 6 || map[toIsoDateKey(comp)]) {
+              comp.setDate(comp.getDate() + 1);
+            }
+            map[toIsoDateKey(comp)] = `ชดเชย${THAI_FIXED_HOLIDAYS[mmdd]}`;
+          }
+        });
+      }
+
+      _holidayYearCache[year] = map;
+      return map;
+    }
+
+    function isThaiPublicHoliday(dateObj) {
+      const year = dateObj.getFullYear();
+      const map = getThaiHolidayMapForYear(year);
+      return !!map[toIsoDateKey(dateObj)];
+    }
+
+    function countHolidaysInRange(todayDate, diffDays) {
+      let weekendCount = 0;
+      let publicHolidayCount = 0;
+
+      for (let i = 1; i <= diffDays; i++) {
+        const d = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + i);
+        const dow = d.getDay();
+        const isWeekend = (dow === 0 || dow === 6);
+        const isPublic = isThaiPublicHoliday(d);
+
+        if (isWeekend) {
+          weekendCount++;
+        } else if (isPublic) {
+          publicHolidayCount++;
+        }
+      }
+
+      const totalHolidayCount = weekendCount + publicHolidayCount;
+      let summaryText = "";
+      if (totalHolidayCount === 0) {
+        summaryText = "ไม่มีวันหยุด";
+      } else {
+        const parts = [];
+        if (weekendCount > 0) parts.push(`ส.-อา. ${weekendCount}`);
+        if (publicHolidayCount > 0) parts.push(`ขัตฤกษ์ ${publicHolidayCount}`);
+        summaryText = `รวมวันหยุด ${totalHolidayCount} วัน: ${parts.join(", ")}`;
+      }
+
+      return { weekendCount, publicHolidayCount, totalHolidayCount, summaryText };
+    }
 
     function formatThaiDate(dateInput, includeTime = false) {
       if (!dateInput) return "-";
@@ -1725,17 +2154,61 @@
     }
 
     function calcDaysRemaining(dueDateStr) {
-      if (!dueDateStr) return { text: "ไม่ได้กำหนดวันส่ง", days: null, tone: "#64748b" };
+      if (!dueDateStr) {
+        return {
+          text: "ไม่ได้กำหนดวันส่ง",
+          days: null,
+          weekendCount: 0,
+          publicHolidayCount: 0,
+          totalHolidayCount: 0,
+          tone: "#64748b"
+        };
+      }
       const [y, m, d] = dueDateStr.split("-").map(Number);
       const due = new Date(y, m - 1, d);
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const diffDays = Math.round((due - today) / 86400000);
 
-      if (diffDays > 2) return { text: `เหลืออีก ${diffDays} วัน`, days: diffDays, tone: "#16a34a" };
-      if (diffDays > 0) return { text: `เหลืออีก ${diffDays} วัน (ใกล้ถึง!)`, days: diffDays, tone: "#d97706" };
-      if (diffDays === 0) return { text: `ส่งวันนี้! (ครบกำหนด)`, days: 0, tone: "#dc2626" };
-      return { text: `เกินกำหนด ${Math.abs(diffDays)} วัน!`, days: diffDays, tone: "#b91c1c" };
+      if (diffDays > 0) {
+        const h = countHolidaysInRange(today, diffDays);
+        if (diffDays > 2) {
+          return {
+            text: `เหลืออีก ${diffDays} วัน (${h.summaryText})`,
+            days: diffDays,
+            weekendCount: h.weekendCount,
+            publicHolidayCount: h.publicHolidayCount,
+            totalHolidayCount: h.totalHolidayCount,
+            tone: "#16a34a"
+          };
+        }
+        return {
+          text: `เหลืออีก ${diffDays} วัน (ใกล้ถึง! • ${h.summaryText})`,
+          days: diffDays,
+          weekendCount: h.weekendCount,
+          publicHolidayCount: h.publicHolidayCount,
+          totalHolidayCount: h.totalHolidayCount,
+          tone: "#d97706"
+        };
+      }
+      if (diffDays === 0) {
+        return {
+          text: "ส่งวันนี้! (ครบกำหนด)",
+          days: 0,
+          weekendCount: 0,
+          publicHolidayCount: 0,
+          totalHolidayCount: 0,
+          tone: "#dc2626"
+        };
+      }
+      return {
+        text: `เกินกำหนด ${Math.abs(diffDays)} วัน!`,
+        days: diffDays,
+        weekendCount: 0,
+        publicHolidayCount: 0,
+        totalHolidayCount: 0,
+        tone: "#b91c1c"
+      };
     }
 
     function getCurrentActor() {
@@ -1805,12 +2278,77 @@
       return false;
     }
 
+    function canStarFire() {
+      if (state.role === "ADMIN") return true;
+      if (state.role === "USER" && state.users[state.userId]) {
+        return !!state.users[state.userId].permissions?.canStarFire;
+      }
+      return false;
+    }
+
     function updateIdentityUI() {
       const actor = getCurrentActor();
       document.getElementById("identityText").textContent = `${actor.emoji} ${actor.name}`;
       const isAdmin = state.role === "ADMIN";
       document.getElementById("adminPanelCard").style.display = isAdmin ? "block" : "none";
       document.getElementById("memberRequestCard").style.display = (state.role === "USER" && state.users[state.userId]) ? "block" : "none";
+    }
+
+    function openStartupIdentityModal() {
+      renderStartupIdentityList();
+      openModal("startupIdentityModal");
+    }
+
+    function renderStartupIdentityList() {
+      const box = document.getElementById("startupIdentityList");
+      if (!box) return;
+      const users = Object.values(state.users || {});
+      const lastRole = localStorage.getItem("workfun_role") || "GUEST";
+      const lastUid = localStorage.getItem("workfun_userId") || "";
+
+      if (!users.length) {
+        box.innerHTML = `<div style="padding:14px; border-radius:12px; background:#f8fafc; border:1px dashed #cbd5e1; text-align:center; color:#64748b; font-size:13px;">
+          ยังไม่มีรายชื่อสมาชิกในระบบ (แอดมินสามารถเข้าด้วยรหัส 0633 เพื่อสร้างสมาชิกได้)
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = users.map(u => {
+        const isLast = lastRole === "USER" && lastUid === u.id;
+        return `
+          <button type="button" class="identity-choice-card ${isLast ? 'last-used' : ''}" onclick="chooseStartupMember('${escapeHtml(u.id)}')">
+            <div class="row-wrap" style="min-width:0; flex:1;">
+              <span class="identity-choice-emoji">${escapeHtml(u.fullEmoji)}</span>
+              <div style="min-width:0;">
+                <div style="font-weight:800; font-size:15px;">${escapeHtml(u.name)}</div>
+                <div style="font-size:11px; color:#64748b;">
+                  ${u.permissions?.canCreate ? "สร้าง✔ " : ""}${u.permissions?.canAssign ? "มอบ✔ " : ""}${u.permissions?.canPass ? "โยน✔ " : ""}${u.permissions?.canStarFire ? "ดาว/ไฟ✔" : ""}
+                </div>
+              </div>
+            </div>
+            <span class="chip" style="${isLast ? 'background:#2563eb; color:#fff;' : ''}">
+              ${isLast ? "ล่าสุด • เข้าเลย" : "เลือกคนนี้"}
+            </span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function chooseStartupGuest() {
+      setGuestIdentity();
+      state.identityChosenInSession = true;
+      closeModal("startupIdentityModal");
+    }
+
+    function chooseStartupMember(uid) {
+      if (!state.users[uid]) return toast("ไม่พบสมาชิกนี้");
+      selectUserIdentity(uid);
+      state.identityChosenInSession = true;
+      closeModal("startupIdentityModal");
+    }
+
+    function chooseStartupAdmin() {
+      openAdminLoginModal();
     }
 
     function openAdminLoginModal() {
@@ -1823,9 +2361,11 @@
       if (pin === ADMIN_PIN) {
         state.role = "ADMIN";
         state.userId = "ADMIN";
+        state.identityChosenInSession = true;
         localStorage.setItem("workfun_role", "ADMIN");
         localStorage.setItem("workfun_userId", "ADMIN");
         closeModal("adminLoginModal");
+        closeModal("startupIdentityModal");
         updateIdentityUI();
         renderAll();
         toast("👑 เข้าสู่ระบบแอดมินสำเร็จ!");
@@ -1838,6 +2378,7 @@
       if (!state.users[uid]) return;
       state.role = "USER";
       state.userId = uid;
+      state.identityChosenInSession = true;
       localStorage.setItem("workfun_role", "USER");
       localStorage.setItem("workfun_userId", uid);
       updateIdentityUI();
@@ -1875,7 +2416,7 @@
           <div style="text-align:center; padding:16px;">
             <div style="font-size:56px;">👑</div>
             <h3 style="margin:6px 0;">แอดมินผู้ดูแลระบบ</h3>
-            <p style="color:#475569;">มีสิทธิ์สูงสุดในการสร้างผู้รับผิดชอบ อนุญาต/ล็อกการขอสิทธิ์ และจัดการทุกกล่องงาน</p>
+            <p style="color:#475569;">มีสิทธิ์สูงสุดในการสร้าง/แก้ไข/ลบผู้รับผิดชอบ ลบงาน ติดดาว/ติดไฟ และจัดการทุกกล่องงาน</p>
           </div>
         `;
         openModal("personModal");
@@ -1897,6 +2438,7 @@
             <span class="chip">${u.permissions?.canCreate ? "✅ สร้างงานได้" : "🔒 สร้างงานไม่ได้"}</span>
             <span class="chip">${u.permissions?.canAssign ? "✅ มอบงานได้" : "🔒 มอบงานไม่ได้"}</span>
             <span class="chip">${u.permissions?.canPass ? "✅ โยนงานได้" : "🔒 โยนงานไม่ได้"}</span>
+            <span class="chip">${u.permissions?.canStarFire ? "✅ ติดดาว/ติดไฟได้" : "🔒 ติดดาว/ติดไฟไม่ได้"}</span>
           </div>
         </div>
         <div style="margin-top:12px;">
@@ -1954,7 +2496,7 @@
         subEmoji: state.selectedSubEmoji,
         fullEmoji,
         name,
-        permissions: { canCreate: false, canAssign: false, canPass: false },
+        permissions: { canCreate: false, canAssign: false, canPass: false, canStarFire: false },
         requestPending: null,
         requestLocked: false,
         createdAt: Date.now()
@@ -1973,11 +2515,83 @@
       toast(`✅ สร้างผู้รับผิดชอบ ${fullEmoji} ${name} แล้ว`);
     }
 
+    function openEditMemberModal(uid) {
+      if (state.role !== "ADMIN") return toast("เฉพาะแอดมินเท่านั้นที่แก้ไขชื่อสมาชิกได้");
+      const u = state.users[uid];
+      if (!u) return toast("ไม่พบข้อมูลสมาชิก");
+      document.getElementById("editMemberId").value = uid;
+      document.getElementById("editMemberEmojiDisplay").textContent = u.fullEmoji;
+      document.getElementById("editMemberNameInput").value = u.name || "";
+      openModal("editMemberModal");
+    }
+
+    async function saveEditMember() {
+      if (state.role !== "ADMIN") return toast("เฉพาะแอดมินเท่านั้นที่แก้ไขชื่อสมาชิกได้");
+      const uid = document.getElementById("editMemberId").value;
+      const newName = document.getElementById("editMemberNameInput").value.trim();
+      if (!newName) return toast("กรุณากรอกชื่อสมาชิก");
+      const u = state.users[uid];
+      if (!u) return;
+
+      const oldName = u.name || "";
+      if (oldName === newName) {
+        closeModal("editMemberModal");
+        return;
+      }
+
+      u.name = newName;
+      await fbUpdate(`users/${uid}`, { name: newName });
+      await appendActionLog({
+        actionType: "EDIT_USER",
+        arrowLabel: `เปลี่ยนชื่อสมาชิก ${u.fullEmoji} "${oldName}" ➔ "${newName}"`,
+        targetIds: [uid]
+      });
+
+      closeModal("editMemberModal");
+      updateIdentityUI();
+      renderAll();
+      toast(`✅ แก้ไขชื่อสมาชิกเป็น ${u.fullEmoji} ${newName} แล้ว`);
+    }
+
+    async function deleteMember(uid) {
+      if (state.role !== "ADMIN") return toast("เฉพาะแอดมินเท่านั้นที่ลบสมาชิกได้");
+      const u = state.users[uid];
+      if (!u) return;
+      if (!confirm(`ยืนยันการลบสมาชิก "${u.fullEmoji} ${u.name}" ออกจากระบบ?\n(งานที่เคยมอบหมายจะถูกนำชื่อออกด้วย)`)) {
+        return;
+      }
+
+      const labelBackup = `${u.fullEmoji} ${u.name}`;
+
+      for (const t of Object.values(state.tasks || {})) {
+        if (Array.isArray(t.assignees) && t.assignees.includes(uid)) {
+          t.assignees = t.assignees.filter(id => id !== uid);
+          await fbUpdate(`tasks/${t.id}`, { assignees: t.assignees });
+        }
+      }
+
+      delete state.users[uid];
+      await fbRemove(`users/${uid}`);
+
+      if (state.role === "USER" && state.userId === uid) {
+        setGuestIdentity();
+      }
+
+      await appendActionLog({
+        actionType: "DELETE_USER",
+        arrowLabel: `ลบสมาชิก ${labelBackup} ออกจากระบบ 🗑️`,
+        targetIds: []
+      });
+
+      renderAll();
+      toast(`🗑️ ลบสมาชิก ${labelBackup} เรียบร้อยแล้ว`);
+    }
+
     async function toggleUserPerm(uid, key) {
       if (state.role !== "ADMIN") return;
       const u = state.users[uid];
       if (!u) return;
-      const perms = Object.assign({ canCreate: false, canAssign: false, canPass: false }, u.permissions);
+      const perms = Object.assign({ canCreate: false, canAssign: false, canPass: false, canStarFire: false }, u.permissions);
       perms[key] = !perms[key];
       u.permissions = perms;
       if (u.requestPending && perms[key]) {
@@ -1985,7 +2599,12 @@
       }
       await fbUpdate(`users/${uid}`, { permissions: perms, requestPending: u.requestPending || null });
 
-      const permNames = { canCreate: "สร้างงานเอง", canAssign: "มอบงานเอง", canPass: "โยนงานเอง" };
+      const permNames = {
+        canCreate: "สร้างงานเอง",
+        canAssign: "มอบงานเอง",
+        canPass: "โยนงานเอง",
+        canStarFire: "ติดดาว/ติดไฟ"
+      };
       await appendActionLog({
         actionType: "PERMISSION",
         arrowLabel: `${perms[key] ? "อนุญาต" : "ยกเลิกสิทธิ์"} "${permNames[key]}"`,
@@ -2016,10 +2635,11 @@
       if (state.role !== "ADMIN") return;
       const u = state.users[uid];
       if (!u || !u.requestPending) return;
-      const perms = Object.assign({ canCreate: false, canAssign: false, canPass: false }, u.permissions);
+      const perms = Object.assign({ canCreate: false, canAssign: false, canPass: false, canStarFire: false }, u.permissions);
       if (u.requestPending.canCreate) perms.canCreate = true;
       if (u.requestPending.canAssign) perms.canAssign = true;
       if (u.requestPending.canPass) perms.canPass = true;
+      if (u.requestPending.canStarFire) perms.canStarFire = true;
       u.permissions = perms;
       u.requestPending = null;
       await fbUpdate(`users/${uid}`, { permissions: perms, requestPending: null });
@@ -2054,7 +2674,12 @@
       req.requestedAt = Date.now();
       u.requestPending = req;
       await fbUpdate(`users/${u.id}`, { requestPending: req });
-      const labels = { canCreate: "สร้างงานเอง", canAssign: "มอบงานเอง", canPass: "โยนงานเอง" };
+      const labels = {
+        canCreate: "สร้างงานเอง",
+        canAssign: "มอบงานเอง",
+        canPass: "โยนงานเอง",
+        canStarFire: "ติดดาว/ติดไฟ"
+      };
       await appendActionLog({
         actionType: "REQ_PERM",
         arrowLabel: `เรียกร้องขอสิทธิ์ "${labels[permKey]}" 🙋`,
@@ -2063,7 +2688,11 @@
       toast("📩 ส่งคำขอสิทธิ์ไปยังแอดมินแล้ว!");
       renderTeamView();
     }
+  </script>
+<!-- [/BLOCK:JS_UTILS_IDENTITY_TEAM] -->
 
+<!-- [BLOCK:JS_TASK_FORM_AND_ACTIONS] -->
+  <script>
     function initColorPalette() {
       const box = document.getElementById("taskColorPalette");
       box.innerHTML = TASK_COLORS.map(c => `
@@ -2622,7 +3251,11 @@
       }
       openModal("diffModal");
     }
+  </script>
+<!-- [/BLOCK:JS_TASK_FORM_AND_ACTIONS] -->
 
+<!-- [BLOCK:JS_LOGS_AND_TEXT_IO] -->
+  <script>
     async function appendActionLog({ actionType, arrowLabel, targetIds = [], taskId = "", taskTitle = "" }) {
       const actor = getCurrentActor();
       const now = Date.now();
@@ -2804,7 +3437,11 @@
         `).join("")}
       `;
     }
+  </script>
+<!-- [/BLOCK:JS_LOGS_AND_TEXT_IO] -->
 
+<!-- [BLOCK:JS_VIEWS_RENDER] -->
+  <script>
     function switchTab(tab) {
       document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
@@ -3345,7 +3982,11 @@
       renderLogs();
       renderTeamView();
     }
+  </script>
+<!-- [/BLOCK:JS_VIEWS_RENDER] -->
 
+<!-- [BLOCK:JS_EXCEL_AND_UI_HELPERS] -->
+  <script>
     async function exportAllToExcel() {
       if (typeof ExcelJS === "undefined") {
         return toast("❌ ไม่สามารถโหลดไลบรารี ExcelJS ได้ กรุณาตรวจสอบอินเทอร์เน็ต");
@@ -3525,5 +4166,6 @@
       setTimeout(() => el.remove(), 3200);
     }
   </script>
+<!-- [/BLOCK:JS_EXCEL_AND_UI_HELPERS] -->
 </body>
 </html>
