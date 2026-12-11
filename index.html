@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ทำงานสนุกจังเลย - โปรแกรมโยนงาน</title>
 
-  <!-- Verified Official CDNs Only -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" crossorigin="anonymous"></script>
@@ -60,7 +59,6 @@
       color: inherit;
     }
 
-    /* App Shell */
     .app-shell {
       display: flex;
       flex-direction: column;
@@ -160,7 +158,6 @@
 
     .help-banner.show { display: flex; }
 
-    /* Help Mode Highlight */
     body.help-mode-active [data-help] {
       outline: 2.5px dashed #eab308 !important;
       outline-offset: 2px;
@@ -182,7 +179,6 @@
       flex-shrink: 0;
     }
 
-    /* Main Scrollable Area */
     .app-main {
       flex: 1;
       overflow-y: auto;
@@ -201,7 +197,6 @@
       display: block;
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       height: var(--nav-h);
       flex-shrink: 0;
@@ -253,7 +248,6 @@
       padding: 0 4px;
     }
 
-    /* Common UI */
     .card {
       background: var(--surface);
       border-radius: var(--radius);
@@ -338,7 +332,6 @@
       align-items: center;
     }
 
-    /* Task Box & Alert States (Item 1) */
     .task-card {
       background: var(--surface);
       border-radius: var(--radius);
@@ -464,7 +457,6 @@
       flex-shrink: 0;
     }
 
-    /* Zoomable Viewport (Item 14) */
     .zoom-viewport {
       position: relative;
       width: 100%;
@@ -522,7 +514,6 @@
       z-index: 20;
     }
 
-    /* Timeline (Item 6) */
     .timeline-canvas {
       padding: 20px;
       min-width: 900px;
@@ -565,7 +556,6 @@
       pointer-events: none;
     }
 
-    /* Mind Map Root Tree (Item 10) */
     .mindmap-stage-inner {
       padding: 30px;
       min-width: 850px;
@@ -614,7 +604,6 @@
       background: #94a3b8;
     }
 
-    /* Action Log Arrow (Item 8) */
     .action-player-card {
       background: linear-gradient(145deg, #ffffff, #eff6ff);
       border: 2px solid #93c5fd;
@@ -692,7 +681,6 @@
       font-size: 15px;
     }
 
-    /* Diff Viewer (Item 4) */
     .diff-row {
       padding: 8px 10px;
       border-radius: 10px;
@@ -720,7 +708,6 @@
       margin: 2px 0;
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -777,7 +764,6 @@
       overscroll-behavior-y: contain;
     }
 
-    /* Color Swatches */
     .color-palette {
       display: flex;
       flex-wrap: wrap;
@@ -796,7 +782,6 @@
       transform: scale(1.1);
     }
 
-    /* Emoji Picker Grid */
     .emoji-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
@@ -819,7 +804,6 @@
       background: var(--primary-light);
     }
 
-    /* Toast */
     .toast-box {
       position: fixed;
       top: 70px;
@@ -847,7 +831,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
     <header class="app-header">
       <div class="brand">
         <span class="brand-logo">🎉</span>
@@ -864,16 +847,12 @@
       </div>
     </header>
 
-    <!-- Help Inspector Banner -->
     <div class="help-banner" id="helpBanner">
       <span>❓ โหมดอธิบายเปิดอยู่: แตะปุ่มใดก็ได้บนหน้าจอเพื่อดูวิธีใช้งาน</span>
       <button class="btn btn-sm btn-outline" onclick="toggleHelpMode()">ปิดโหมด ?</button>
     </div>
 
-    <!-- Main Content -->
     <main class="app-main" id="appMain">
-
-      <!-- VIEW 1: BOARD -->
       <section class="view-section active" id="view-board">
         <div class="card">
           <div class="section-title">
@@ -913,10 +892,8 @@
           </div>
         </div>
 
-        <!-- List Layout -->
         <div id="boardListContainer"></div>
 
-        <!-- Freeform Zoomable Layout (Item 5 & 14) -->
         <div id="boardFreeformWrap" style="display:none;">
           <div style="font-size:12px; color:#475569; margin-bottom:6px; font-weight:700;">
             💡 ลากกล่องเพื่อจัดตำแหน่งเฉพาะเครื่องคุณ (ไม่กระทบคนอื่น) และหุบ/กาง 2 นิ้วเพื่อย่อขยายกระดาน
@@ -934,7 +911,6 @@
         </div>
       </section>
 
-      <!-- VIEW 2: TIMELINE (Item 6 & 14) -->
       <section class="view-section" id="view-timeline">
         <div class="card">
           <div class="section-title">
@@ -958,7 +934,6 @@
         </div>
       </section>
 
-      <!-- VIEW 3: MIND MAP (Item 10 & 14) -->
       <section class="view-section" id="view-mindmap">
         <div class="card">
           <div class="section-title">
@@ -982,7 +957,6 @@
         </div>
       </section>
 
-      <!-- VIEW 4: ACTION LOGS (Item 8) -->
       <section class="view-section" id="view-logs">
         <div class="card">
           <div class="section-title">
@@ -999,7 +973,6 @@
           </div>
         </div>
 
-        <!-- Step-by-step Action Player -->
         <div class="action-player-card" id="liveLogPlayer" data-help="เครื่องเล่นดูการกระทำทีละขั้นตอน กดปุ่มก่อนหน้าหรือถัดไปเพื่อไล่ดูเหตุการณ์">
           <div class="row-wrap" style="justify-content:space-between;">
             <strong style="font-size:14px;">🎬 เลื่อนดูเหตุการณ์ทีละขั้น</strong>
@@ -1015,9 +988,7 @@
         <div id="allLogsList"></div>
       </section>
 
-      <!-- VIEW 5: TEAM, ADMIN & EXCEL (Items 3, 7, 11, 12, 18 + Excel) -->
       <section class="view-section" id="view-team">
-        <!-- Identity Switcher -->
         <div class="card">
           <div class="section-title">
             <span>🪪 ตัวตนและการเข้าใช้งาน</span>
@@ -1030,7 +1001,6 @@
           </div>
         </div>
 
-        <!-- Export Everything to Excel -->
         <div class="card" style="background:linear-gradient(135deg,#ecfdf5,#ffffff); border-color:#86efac;">
           <div class="section-title">
             <span>📊 ส่งออกข้อมูลทั้งหมดเป็น Excel</span>
@@ -1044,7 +1014,6 @@
           </button>
         </div>
 
-        <!-- Permission Request Card (For Members) -->
         <div class="card" id="memberRequestCard" style="display:none;">
           <div class="section-title">
             <span>🙋 เรียกร้องขอสิทธิ์จากแอดมิน</span>
@@ -1053,14 +1022,12 @@
           <div id="memberRequestContent"></div>
         </div>
 
-        <!-- Admin Panel (Visible only when Admin 0633 logged in) -->
         <div class="card" id="adminPanelCard" style="display:none; border:2px solid #6366f1; background:#eef2ff;">
           <div class="section-title">
             <span>👑 แผงควบคุมแอดมิน</span>
             <button class="q-badge" onclick="showHelp('แผงแอดมิน: สร้างผู้รับผิดชอบด้วยอีโมจิ (ล็อกตัวแรกเป็น 🧑), กำหนดสิทธิ์ สร้าง/มอบ/โยน และล็อกการกดขอสิทธิ์กันคนกดเล่น')">?</button>
           </div>
 
-          <!-- Create Member (Item 11) -->
           <div class="card" style="margin-bottom:12px;">
             <strong style="display:block; margin-bottom:8px;">➕ สร้างผู้รับผิดชอบใหม่ (ล็อกอีโมจิแรกเป็น 🧑)</strong>
             <div class="field-group">
@@ -1080,7 +1047,6 @@
             <button class="btn btn-primary" style="width:100%;" onclick="createMember()" data-help="บันทึกสร้างผู้รับผิดชอบคนใหม่ขึ้นระบบซิงค์ทุกเครื่อง">✅ สร้างผู้รับผิดชอบ</button>
           </div>
 
-          <!-- Global Lock -->
           <div class="row-wrap" style="justify-content:space-between; margin-bottom:10px; background:#fff; padding:10px; border-radius:12px;">
             <span style="font-size:13px; font-weight:700;">🔒 ล็อกการขอสิทธิ์ทั้งระบบ (กันกดเล่น)</span>
             <button class="btn btn-sm" id="btnGlobalLock" onclick="toggleGlobalRequestLock()" data-help="เปิด/ปิด การล็อกไม่ให้ใครส่งคำขอสิทธิ์เข้ามาได้เลย กันการกดเล่นก่อกวน"></button>
@@ -1089,13 +1055,11 @@
           <div id="adminMembersManageList"></div>
         </div>
 
-        <!-- Team Directory (Item 18: Everyone can see everyone, except Admin -> จุ๊จุ๊ ความลับ) -->
         <div class="card">
           <div class="section-title">
             <span>👥 สมาชิกทั้งหมดในระบบ</span>
             <button class="q-badge" onclick="showHelp('ดูรายชื่อผู้รับผิดชอบทุกคนและสลับมาใช้งานเป็นคนนั้นได้ แต่ถ้ากดดูแอดมินจะขึ้นข้อความลับ!')">?</button>
           </div>
-          <!-- Admin Secret Card -->
           <div class="card" style="background:#fefce8; border-color:#fde047; display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;" onclick="inspectPerson('ADMIN')" data-help="แตะเพื่อดูข้อมูลแอดมิน (เฉพาะแอดมินที่เข้าสู่ระบบแล้วเท่านั้น)">
             <div class="row-wrap">
               <span style="font-size:28px;">👑❓</span>
@@ -1110,10 +1074,8 @@
           <div id="teamDirectoryList"></div>
         </div>
       </section>
-
     </main>
 
-    <!-- Bottom Navigation -->
     <nav class="bottom-nav">
       <button class="nav-item active" id="nav-board" onclick="switchTab('board')" data-help="แท็บกระดานงาน: ดูงานทั้งหมด สร้างงาน ย่อขยาย กระพริบ เปลี่ยนสี และโยนงาน">
         <span class="nav-icon">📋</span>
@@ -1140,10 +1102,8 @@
     </nav>
   </div>
 
-  <!-- Toast Container -->
   <div class="toast-box" id="toastBox"></div>
 
-  <!-- MODAL: Create / Edit Task -->
   <div class="modal-backdrop" id="taskModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1166,7 +1126,6 @@
           <textarea class="textarea" id="taskDescInput" rows="3" placeholder="รายละเอียดเพิ่มเติม..."></textarea>
         </div>
 
-        <!-- Nested Category (Item 9) -->
         <div class="field-group card" style="background:#f8fafc; margin-bottom:12px;">
           <div class="field-label">
             <span>📁 หมวดหมู่แบบซ้อนชั้น (อ้างอิงเดิม หรือ สร้างใหม่)</span>
@@ -1194,7 +1153,6 @@
           </div>
         </div>
 
-        <!-- Due Date + Weekday (Item 2) -->
         <div class="field-group">
           <label class="field-label">
             <span>📅 วันส่งงาน (คำนวณวันเหลือ + วันในสัปดาห์อัตโนมัติ)</span>
@@ -1207,13 +1165,11 @@
           <div id="dueDatePreview" style="margin-top:6px; font-size:13px; font-weight:700; color:var(--primary);"></div>
         </div>
 
-        <!-- Color Picker (Item 1) -->
         <div class="field-group">
           <label class="field-label">🎨 สีของกล่องงาน (ซิงค์ทุกคน)</label>
           <div class="color-palette" id="taskColorPalette"></div>
         </div>
 
-        <!-- Multi Assignees (Item 3) -->
         <div class="field-group">
           <label class="field-label">
             <span>👥 เลือกผู้รับผิดชอบ (เลือกได้มากกว่า 1 คน)</span>
@@ -1222,7 +1178,6 @@
           <div id="taskAssigneesCheckboxes" class="row-wrap"></div>
         </div>
 
-        <!-- Images Upload (Extra Requirement) -->
         <div class="field-group">
           <label class="field-label">
             <span>🖼️ รูปภาพประจำโครงการ (บันทึกเข้า Excel ด้วย)</span>
@@ -1240,7 +1195,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Throw / Forward Task -->
   <div class="modal-backdrop" id="throwModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1273,7 +1227,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Diff Viewer (Item 4) -->
   <div class="modal-backdrop" id="diffModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1284,7 +1237,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Admin Login (Item 12: 0633) -->
   <div class="modal-backdrop" id="adminLoginModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1301,7 +1253,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Person Info / Secret Admin (Item 11 & 18) -->
   <div class="modal-backdrop" id="personModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1312,7 +1263,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Help Explanation (Item 13) -->
   <div class="modal-backdrop" id="helpModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1329,7 +1279,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Image Lightbox (Zoomable) -->
   <div class="modal-backdrop" id="imageModal">
     <div class="modal-sheet" style="max-width:700px;">
       <div class="modal-header">
@@ -1351,7 +1300,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Imported TXT Log Viewer (Item 8) -->
   <div class="modal-backdrop" id="txtImportModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1363,9 +1311,6 @@
   </div>
 
   <script>
-    // =========================================================
-    // 1. FIREBASE CONFIGURATION & STATE
-    // =========================================================
     const firebaseConfig = {
       apiKey: "AIzaSyDK0-G9epgXt9G2mVZ878HeogXU4L5w99Q",
       authDomain: "keep-code-cloud.firebaseapp.com",
@@ -1398,7 +1343,7 @@
     ];
 
     const state = {
-      role: localStorage.getItem("workfun_role") || "GUEST", // 'ADMIN' | 'USER' | 'GUEST'
+      role: localStorage.getItem("workfun_role") || "GUEST",
       userId: localStorage.getItem("workfun_userId") || "",
       boardLayout: localStorage.getItem("workfun_boardLayout") || "list",
       helpMode: false,
@@ -1421,9 +1366,6 @@
     const blinkTimers = {};
     const zoomControllers = {};
 
-    // =========================================================
-    // 2. INITIALIZATION & FIREBASE REALTIME SYNC
-    // =========================================================
     window.addEventListener("DOMContentLoaded", () => {
       initPreventPullToRefresh();
       initZoomControllers();
@@ -1446,11 +1388,7 @@
         rootRef = db.ref(DB_ROOT);
 
         db.ref(".info/connected").on("value", (snap) => {
-          if (snap.val() === true) {
-            dot.className = "conn-dot online";
-          } else {
-            dot.className = "conn-dot offline";
-          }
+          dot.className = snap.val() === true ? "conn-dot online" : "conn-dot offline";
         });
 
         rootRef.child("users").on("value", (snap) => {
@@ -1484,7 +1422,6 @@
           saveLocalCache();
           renderTeamView();
         });
-
       } catch (e) {
         console.error(e);
         dot.className = "conn-dot offline";
@@ -1553,9 +1490,6 @@
       return false;
     }
 
-    // =========================================================
-    // 3. PULL-TO-REFRESH PREVENTION (Item 16) & PINCH ZOOM (Item 14)
-    // =========================================================
     function initPreventPullToRefresh() {
       let startY = 0;
       document.addEventListener("touchstart", (e) => {
@@ -1584,7 +1518,6 @@
         this.ty = 12;
         this.minScale = 0.3;
         this.maxScale = 3.2;
-
         this.isPanning = false;
         this.isPinching = false;
         this.startX = 0;
@@ -1609,9 +1542,7 @@
 
       zoomBy(factor) {
         const rect = this.viewport.getBoundingClientRect();
-        const cx = rect.width / 2;
-        const cy = rect.height / 2;
-        this.zoomAt(this.scale * factor, cx, cy);
+        this.zoomAt(this.scale * factor, rect.width / 2, rect.height / 2);
       }
 
       zoomAt(newScale, cx, cy) {
@@ -1694,7 +1625,6 @@
           this.isPinching = false;
         });
 
-        // Desktop Mouse Pan & Wheel Zoom
         vp.addEventListener("wheel", (e) => {
           e.preventDefault();
           const rect = vp.getBoundingClientRect();
@@ -1728,13 +1658,9 @@
       zoomControllers.image = new PinchZoomController("imageViewport", "imageStage", 1);
     }
 
-    // =========================================================
-    // 4. HELP INSPECTOR (?) SYSTEM (Item 13)
-    // =========================================================
     function initHelpInspector() {
       document.addEventListener("click", (e) => {
         if (!state.helpMode) return;
-        // Allow turning off help mode button or closing help modal
         if (e.target.closest("#btnHelpMode") || e.target.closest("#helpBanner button") || e.target.closest("#helpModal")) {
           return;
         }
@@ -1763,9 +1689,6 @@
       openModal("helpModal");
     }
 
-    // =========================================================
-    // 5. UTILITIES: DATES, ESCAPE, DIFF, ACTOR
-    // =========================================================
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -1858,9 +1781,6 @@
       `;
     }
 
-    // =========================================================
-    // 6. PERMISSIONS & IDENTITY (Items 7, 11, 12, 18)
-    // =========================================================
     function canCreateTask() {
       if (state.role === "ADMIN") return true;
       if (state.role === "USER" && state.users[state.userId]) {
@@ -1936,7 +1856,6 @@
       toast("👀 เปลี่ยนเป็นโหมดผู้เยี่ยมชมแล้ว");
     }
 
-    // Item 18: Secret Admin Check!
     function inspectPerson(id) {
       if (id === "ADMIN") {
         if (state.role !== "ADMIN") {
@@ -1996,9 +1915,6 @@
       openModal("personModal");
     }
 
-    // =========================================================
-    // 7. ADMIN: CREATE MEMBERS & PERMISSIONS (Items 7 & 11)
-    // =========================================================
     function initSubEmojiGrid() {
       const grid = document.getElementById("subEmojiGrid");
       grid.innerHTML = SUB_EMOJIS.map(em => `
@@ -2148,9 +2064,6 @@
       renderTeamView();
     }
 
-    // =========================================================
-    // 8. TASKS: CREATE, EDIT, DIFF, COLOR, BLINK, THROW, IMAGES
-    // =========================================================
     function initColorPalette() {
       const box = document.getElementById("taskColorPalette");
       box.innerHTML = TASK_COLORS.map(c => `
@@ -2314,6 +2227,7 @@
         document.getElementById("taskCategoryLabelInput").value = t.categoryLabel || "";
         state.tempSelectedColor = t.color || "#3b82f6";
         state.tempTaskImages = Array.isArray(t.images) ? JSON.parse(JSON.stringify(t.images)) : [];
+        setCatBuilderMode(getAllKnownCategoryPaths().length ? "existing" : "new");
         renderCategoryLevels(Array.isArray(t.categoryPath) && t.categoryPath.length ? t.categoryPath : [""]);
         renderAssigneeCheckboxes(usersArr, t.assignees || [], allowAssign);
       } else {
@@ -2369,11 +2283,10 @@
       const actor = getCurrentActor();
       const now = Date.now();
 
-      // Register category path so next boxes can pick it easily (Item 9)
       if (categoryPath.length) {
         for (let i = 1; i <= categoryPath.length; i++) {
           const sub = categoryPath.slice(0, i);
-          const catKey = btoa(unescape(encodeURIComponent(sub.join(" > ")))).replace(/[^a-zA-Z0-9]/g, "");
+          const catKey = btoa(unescape(encodeURIComponent(sub.join(" > ")))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
           const catObj = { id: catKey, path: sub, updatedAt: now };
           state.categories[catKey] = catObj;
           fbSet(`categories/${catKey}`, catObj);
@@ -2525,7 +2438,6 @@
       renderAll();
     }
 
-    // Item 1: Blinking -> Seen -> Red Border + Siren (Stop Blinking)
     async function triggerTaskBlink(taskId, nextStatus) {
       const t = state.tasks[taskId];
       if (!t) return;
@@ -2557,7 +2469,6 @@
     function scheduleAutoAckBlink(task) {
       if (task.alertStatus !== "blinking") return;
       const actor = getCurrentActor();
-      // Only recipient (or someone other than who triggered the blink) auto-acknowledges when viewing!
       const isRecipient = state.role === "USER" && (task.assignees || []).includes(state.userId);
       const isOtherViewer = actor.id !== "GUEST" && task.blinkTriggeredBy && task.blinkTriggeredBy !== actor.id;
       if (!isRecipient && !isOtherViewer) return;
@@ -2598,7 +2509,6 @@
       renderAll();
     }
 
-    // Throw / Forward Task
     function openThrowModal(taskId) {
       if (!canPassTask()) {
         toast("🔒 คุณยังไม่มีสิทธิ์โยนงานต่อ (ขอสิทธิ์จากแอดมินได้ที่แท็บ ทีม/ระบบ)");
@@ -2713,9 +2623,6 @@
       openModal("diffModal");
     }
 
-    // =========================================================
-    // 9. IMMUTABLE ACTION LOGS + TEXT EXPORT/IMPORT (Item 8)
-    // =========================================================
     async function appendActionLog({ actionType, arrowLabel, targetIds = [], taskId = "", taskTitle = "" }) {
       const actor = getCurrentActor();
       const now = Date.now();
@@ -2855,7 +2762,6 @@
             return;
           } catch (err) {}
         }
-        // Fallback plain text display
         document.getElementById("txtImportBody").innerHTML = `
           <pre style="white-space:pre-wrap; font-family:inherit; font-size:13px; background:#f8fafc; padding:10px; border-radius:10px;">${escapeHtml(txt)}</pre>
         `;
@@ -2899,9 +2805,6 @@
       `;
     }
 
-    // =========================================================
-    // 10. RENDERING: BOARD (LOCAL POSITIONS), TIMELINE, MIND MAP, TEAM
-    // =========================================================
     function switchTab(tab) {
       document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
@@ -3057,7 +2960,6 @@
               </div>
             ` : ""}
 
-            <!-- Quick Color Row (Item 1) -->
             <div class="row-wrap" style="margin-bottom:8px;">
               <span style="font-size:12px; font-weight:700;">🎨 เปลี่ยนสีกล่อง:</span>
               ${TASK_COLORS.map(c => `
@@ -3066,7 +2968,6 @@
               `).join("")}
             </div>
 
-            <!-- Action Buttons -->
             <div class="row-wrap">
               <button type="button" class="btn btn-sm btn-primary" onclick="openThrowModal('${escapeHtml(t.id)}')" data-help="โยนงานหรือส่งต่อกล่องงานนี้ให้ผู้รับผิดชอบคนอื่น">🚀 โยนงาน</button>
               <button type="button" class="btn btn-sm btn-outline" onclick="openTaskModal('${escapeHtml(t.id)}')" data-help="แก้ไขข้อมูลกล่องงาน พร้อมบันทึกข้อมูลเก่า-ใหม่ไว้เทียบ">✏️ แก้ไข</button>
@@ -3096,7 +2997,6 @@
       state.expandedTasks[taskId] = !state.expandedTasks[taskId];
       const t = state.tasks[taskId];
       if (t && t.alertStatus === "blinking") {
-        // When user expands/touches blinking box, transition to red_border (stop blinking, keep red border + siren)
         triggerTaskBlink(taskId, "red_border");
       } else {
         renderBoard();
@@ -3195,7 +3095,6 @@
       });
     }
 
-    // Item 6: Timeline View
     function renderTimeline() {
       const canvas = document.getElementById("timelineCanvas");
       const tasks = Object.values(state.tasks || {});
@@ -3270,7 +3169,6 @@
       `;
     }
 
-    // Item 10: Mind Map Root Tree
     function renderMindMap() {
       const canvas = document.getElementById("mindmapCanvas");
       const tasks = Object.values(state.tasks || {});
@@ -3336,7 +3234,6 @@
       canvas.innerHTML = renderTreeHtml(rootNode, true);
     }
 
-    // Team & Admin View
     function renderTeamView() {
       updateIdentityUI();
       const actor = getCurrentActor();
@@ -3351,21 +3248,18 @@
         </div>
       `;
 
-      // Pending requests badge
       const users = Object.values(state.users || {});
       const pendingCount = users.filter(u => u.requestPending).length;
       const reqBadge = document.getElementById("badgeReq");
       reqBadge.style.display = (state.role === "ADMIN" && pendingCount > 0) ? "inline-flex" : "none";
       reqBadge.textContent = pendingCount;
 
-      // Global lock button
       const globalBtn = document.getElementById("btnGlobalLock");
       if (globalBtn) {
         globalBtn.className = state.settings.globalRequestLock ? "btn btn-sm btn-danger" : "btn btn-sm btn-outline";
         globalBtn.textContent = state.settings.globalRequestLock ? "🔒 กำลังล็อกทั้งระบบ" : "🔓 เปิดรับคำขอปกติ";
       }
 
-      // Member Request Card
       if (state.role === "USER" && state.users[state.userId]) {
         const me = state.users[state.userId];
         const locked = state.settings.globalRequestLock || me.requestLocked;
@@ -3390,7 +3284,6 @@
         }
       }
 
-      // Admin Manage Members List
       const adminList = document.getElementById("adminMembersManageList");
       if (state.role === "ADMIN") {
         adminList.innerHTML = users.length ? users.map(u => `
@@ -3428,7 +3321,6 @@
         `).join("") : `<p style="font-size:13px; color:#475569; margin:0;">ยังไม่มีผู้รับผิดชอบ สร้างได้จากฟอร์มด้านบน</p>`;
       }
 
-      // Directory List (Item 18)
       const dirList = document.getElementById("teamDirectoryList");
       dirList.innerHTML = users.length ? users.map(u => `
         <div class="card" style="padding:10px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;" onclick="inspectPerson('${escapeHtml(u.id)}')">
@@ -3454,9 +3346,6 @@
       renderTeamView();
     }
 
-    // =========================================================
-    // 11. EXPORT EVERYTHING TO EXCEL (.XLSX) WITH IMAGES
-    // =========================================================
     async function exportAllToExcel() {
       if (typeof ExcelJS === "undefined") {
         return toast("❌ ไม่สามารถโหลดไลบรารี ExcelJS ได้ กรุณาตรวจสอบอินเทอร์เน็ต");
@@ -3467,7 +3356,6 @@
         workbook.creator = "ทำงานสนุกจังเลย";
         workbook.created = new Date();
 
-        // Sheet 1: Tasks + Embedded Images
         const wsTasks = workbook.addWorksheet("รายการงานและรูปภาพ");
         wsTasks.columns = [
           { header: "รหัสงาน", key: "id", width: 18 },
@@ -3489,7 +3377,7 @@
 
         const tasks = Object.values(state.tasks || {});
         tasks.forEach((t, idx) => {
-          const rowIndex = idx + 2; // 1-based Excel row
+          const rowIndex = idx + 2;
           const assStr = (t.assignees || []).map(id => {
             const p = getPersonDisplay(id);
             return `${p.emoji} ${p.name}`;
@@ -3528,7 +3416,6 @@
           }
         });
 
-        // Sheet 2: Users
         const wsUsers = workbook.addWorksheet("ผู้รับผิดชอบและสิทธิ์");
         wsUsers.columns = [
           { header: "อีโมจิ", key: "emoji", width: 12 },
@@ -3550,7 +3437,6 @@
           });
         });
 
-        // Sheet 3: Action Logs
         const wsLogs = workbook.addWorksheet("ประวัติการกระทำ");
         wsLogs.columns = [
           { header: "วันเวลา", key: "time", width: 26 },
@@ -3568,7 +3454,6 @@
           });
         });
 
-        // Sheet 4: Diff History
         const wsDiff = workbook.addWorksheet("ประวัติการเปลี่ยนแปลง");
         wsDiff.columns = [
           { header: "ชื่องาน", key: "task", width: 24 },
@@ -3604,9 +3489,6 @@
       }
     }
 
-    // =========================================================
-    // 12. MODALS, LIGHTBOX, DOWNLOAD & TOAST
-    // =========================================================
     function openModal(id) {
       document.getElementById(id).classList.add("open");
     }
