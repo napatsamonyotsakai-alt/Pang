@@ -2846,6 +2846,11 @@
 
       const usersArr = Object.values(state.users);
       const allowAssign = canAssignOthers();
+      const allowStarFire = canStarFire();
+
+      const starsEl = document.getElementById("taskStarsInput");
+      const firesEl = document.getElementById("taskFiresInput");
+      const lockNote = document.getElementById("taskPriorityLockedNote");
 
       if (isEdit && state.tasks[taskId]) {
         const t = state.tasks[taskId];
@@ -2856,6 +2861,10 @@
         document.getElementById("taskCategoryLabelInput").value = t.categoryLabel || "";
         state.tempSelectedColor = t.color || "#3b82f6";
         state.tempTaskImages = Array.isArray(t.images) ? JSON.parse(JSON.stringify(t.images)) : [];
+        const starsVal = Math.max(0, Math.min(5, Number(t.stars) || 0));
+        const firesVal = Math.max(0, Math.min(5, Number(t.fires) || 0));
+        if (starsEl) starsEl.value = String(starsVal);
+        if (firesEl) firesEl.value = String(firesVal);
         setCatBuilderMode(getAllKnownCategoryPaths().length ? "existing" : "new");
         renderCategoryLevels(Array.isArray(t.categoryPath) && t.categoryPath.length ? t.categoryPath : [""]);
         renderAssigneeCheckboxes(usersArr, t.assignees || [], allowAssign);
@@ -2868,11 +2877,17 @@
         document.getElementById("taskCategoryLabelInput").value = "";
         state.tempSelectedColor = TASK_COLORS[0].hex;
         state.tempTaskImages = [];
+        if (starsEl) starsEl.value = "0";
+        if (firesEl) firesEl.value = "0";
         setCatBuilderMode(getAllKnownCategoryPaths().length ? "existing" : "new");
         renderCategoryLevels([""]);
         const defaultAssign = (state.role === "USER" && state.userId) ? [state.userId] : [];
         renderAssigneeCheckboxes(usersArr, defaultAssign, allowAssign);
       }
+
+      if (starsEl) starsEl.disabled = !allowStarFire;
+      if (firesEl) firesEl.disabled = !allowStarFire;
+      if (lockNote) lockNote.style.display = allowStarFire ? "none" : "block";
 
       initColorPalette();
       updateDuePreview();
@@ -2909,6 +2924,9 @@
       const categoryPath = getCategoryLevelsFromInputs();
       const categoryLabel = document.getElementById("taskCategoryLabelInput").value.trim();
       const assignees = Array.from(document.querySelectorAll(".task-assignee-cb:checked")).map(cb => cb.value);
+      const allowSF = canStarFire();
+      const rawStars = Math.max(0, Math.min(5, parseInt(document.getElementById("taskStarsInput")?.value || "0", 10) || 0));
+      const rawFires = Math.max(0, Math.min(5, parseInt(document.getElementById("taskFiresInput")?.value || "0", 10) || 0));
       const actor = getCurrentActor();
       const now = Date.now();
 
@@ -2925,6 +2943,10 @@
       if (editId && state.tasks[editId]) {
         const oldT = state.tasks[editId];
         const changes = [];
+        const oldStars = Math.max(0, Math.min(5, Number(oldT.stars) || 0));
+        const oldFires = Math.max(0, Math.min(5, Number(oldT.fires) || 0));
+        const stars = allowSF ? rawStars : oldStars;
+        const fires = allowSF ? rawFires : oldFires;
 
         if ((oldT.title || "") !== title) {
           changes.push({ field: "title", label: "ชื่องาน", oldVal: oldT.title || "", newVal: title, isTextDiff: true });
@@ -2958,6 +2980,22 @@
         if (oldAss !== newAss) {
           changes.push({ field: "assignees", label: "ผู้รับผิดชอบ", oldVal: oldAss || "(ไม่มี)", newVal: newAss || "(ไม่มี)" });
         }
+        if (oldStars !== stars) {
+          changes.push({
+            field: "stars",
+            label: "ระดับดาว (ความสำคัญ)",
+            oldVal: oldStars > 0 ? "⭐".repeat(oldStars) + ` (${oldStars})` : "0",
+            newVal: stars > 0 ? "⭐".repeat(stars) + ` (${stars})` : "0"
+          });
+        }
+        if (oldFires !== fires) {
+          changes.push({
+            field: "fires",
+            label: "ระดับไฟ (ความร้อน)",
+            oldVal: oldFires > 0 ? "🔥".repeat(oldFires) + ` (${oldFires})` : "0",
+            newVal: fires > 0 ? "🔥".repeat(fires) + ` (${fires})` : "0"
+          });
+        }
         if ((oldT.images || []).length !== state.tempTaskImages.length) {
           changes.push({
             field: "images",
@@ -2988,6 +3026,8 @@
           categoryPath,
           categoryLabel,
           assignees,
+          stars,
+          fires,
           images: state.tempTaskImages,
           diffHistory,
           updatedAt: now
@@ -3005,6 +3045,8 @@
         toast("✅ แก้ไขงานและบันทึกข้อมูลเปรียบเทียบแล้ว");
       } else {
         const id = "t_" + now + "_" + Math.random().toString(36).slice(2, 6);
+        const stars = allowSF ? rawStars : 0;
+        const fires = allowSF ? rawFires : 0;
         const newTask = {
           id,
           title,
@@ -3018,6 +3060,8 @@
           creatorId: actor.id,
           ownerId: actor.id,
           assignees,
+          stars,
+          fires,
           alertStatus: assignees.length ? "blinking" : "none",
           blinkTriggeredBy: actor.id,
           images: state.tempTaskImages,
@@ -3039,6 +3083,79 @@
 
       closeModal("taskModal");
       renderAll();
+    }
+
+    async function adjustTaskPriority(taskId, field, delta) {
+      if (!canStarFire()) {
+        return toast('🔒 เฉพาะแอดมินหรือผู้ที่มีสิทธิ์ "ติดดาว/ติดไฟ" เท่านั้น');
+      }
+      const t = state.tasks[taskId];
+      if (!t) return;
+      if (field !== "stars" && field !== "fires") return;
+      const oldVal = Math.max(0, Math.min(5, Number(t[field]) || 0));
+      const newVal = Math.max(0, Math.min(5, oldVal + delta));
+      if (newVal === oldVal) return;
+
+      const actor = getCurrentActor();
+      const icon = field === "stars" ? "⭐" : "🔥";
+      const label = field === "stars" ? "ระดับดาว (ความสำคัญ)" : "ระดับไฟ (ความร้อน)";
+      const diffHistory = Array.isArray(t.diffHistory) ? [...t.diffHistory] : [];
+      diffHistory.unshift({
+        id: "diff_" + Date.now(),
+        timestamp: Date.now(),
+        actorId: actor.id,
+        actorLabel: `${actor.emoji} ${actor.name}`,
+        changes: [{
+          field,
+          label,
+          oldVal: oldVal > 0 ? icon.repeat(oldVal) + ` (${oldVal})` : "0",
+          newVal: newVal > 0 ? icon.repeat(newVal) + ` (${newVal})` : "0"
+        }]
+      });
+
+      t[field] = newVal;
+      t.diffHistory = diffHistory;
+      t.updatedAt = Date.now();
+      await fbUpdate(`tasks/${taskId}`, {
+        [field]: newVal,
+        diffHistory,
+        updatedAt: t.updatedAt
+      });
+
+      await appendActionLog({
+        actionType: "PRIORITY",
+        arrowLabel: `ปรับ${field === "stars" ? "ดาวความสำคัญ" : "ไฟความร้อน"} ${newVal > 0 ? icon.repeat(newVal) : "0"} 📦 ${t.title}`,
+        targetIds: t.assignees?.length ? t.assignees : [t.ownerId || "ADMIN"],
+        taskId,
+        taskTitle: t.title
+      });
+      renderAll();
+    }
+
+    async function deleteTask(taskId) {
+      if (state.role !== "ADMIN") {
+        return toast("🔒 เฉพาะแอดมินเท่านั้นที่ลบงานได้");
+      }
+      const t = state.tasks[taskId];
+      if (!t) return;
+      if (!confirm(`ยืนยันการลบงาน "${t.title}" ออกจากระบบอย่างถาวร?`)) {
+        return;
+      }
+
+      const titleBackup = t.title || "";
+      const targetsBackup = Array.isArray(t.assignees) && t.assignees.length ? [...t.assignees] : [t.ownerId || "ADMIN"];
+      delete state.tasks[taskId];
+      delete state.expandedTasks[taskId];
+      await fbRemove(`tasks/${taskId}`);
+      await appendActionLog({
+        actionType: "DELETE_TASK",
+        arrowLabel: `ลบงาน 🗑️ ${titleBackup}`,
+        targetIds: targetsBackup,
+        taskId,
+        taskTitle: titleBackup
+      });
+      renderAll();
+      toast(`🗑️ ลบงาน "${titleBackup}" เรียบร้อยแล้ว`);
     }
 
     async function quickChangeTaskColor(taskId, hex) {
@@ -3529,6 +3646,9 @@
     function buildTaskCardHtml(t, isFreeform = false) {
       const expanded = !!state.expandedTasks[t.id];
       const rem = calcDaysRemaining(t.dueDate);
+      const stars = Math.max(0, Math.min(5, Number(t.stars) || 0));
+      const fires = Math.max(0, Math.min(5, Number(t.fires) || 0));
+      const priorityClasses = `${stars > 0 ? "has-stars" : ""} ${fires > 0 ? "fire-level-" + fires : ""}`;
       const alertClass = t.alertStatus === "blinking" ? "alert-blinking" : (t.alertStatus === "red_border" ? "alert-red-border" : "");
       const catStr = (t.categoryPath || []).join(" ➔ ");
       const ownerDisp = getPersonDisplay(t.ownerId || t.creatorId || "ADMIN", true);
@@ -3539,7 +3659,7 @@
       }
 
       return `
-        <div class="task-card ${expanded ? "expanded" : ""} ${alertClass} ${isFreeform ? "freeform-task-node" : ""}"
+        <div class="task-card ${expanded ? "expanded" : ""} ${priorityClasses} ${alertClass} ${isFreeform ? "freeform-task-node" : ""}"
              id="card_${escapeHtml(t.id)}"
              ${isFreeform ? `data-drag-card="${escapeHtml(t.id)}"` : ""}
              style="background:${t.status === 'done' ? '#f8fafc' : '#fff'};">
@@ -3554,6 +3674,13 @@
                 ${expanded ? "🔼 ย่อ" : "🔽 ขยาย"}
               </button>
             </div>
+
+            ${(stars > 0 || fires > 0) ? `
+              <div class="priority-badges-bar" onclick="event.stopPropagation();">
+                ${stars > 0 ? `<span class="star-badge" data-help="ระดับความสำคัญ ${stars} ดาว">${"⭐".repeat(stars)} (${stars} ดาว)</span>` : ""}
+                ${fires > 0 ? `<span class="fire-badge" data-help="ระดับความร้อนแรง ${fires} ไฟ">${"🔥".repeat(fires)} (${fires} ไฟ)</span>` : ""}
+              </div>
+            ` : ""}
 
             ${t.alertStatus === "blinking" ? `
               <div class="siren-banner" onclick="event.stopPropagation(); triggerTaskBlink('${escapeHtml(t.id)}','red_border')" data-help="กำลังกระพริบแจ้งเตือน! แตะเพื่อรับทราบ (จะหยุดกระพริบและคงกรอบแดงไว้)">
@@ -3597,6 +3724,22 @@
               </div>
             ` : ""}
 
+            ${canStarFire() ? `
+              <div class="priority-control-box">
+                <span style="font-size:12px; font-weight:800; color:#854d0e;">⭐🔥 ติดดาว/ติดไฟ:</span>
+                <div class="priority-stepper">
+                  <button type="button" class="priority-btn" onclick="adjustTaskPriority('${escapeHtml(t.id)}','stars',-1)" data-help="ลดจำนวนดาวลง 1 ดวง">-</button>
+                  <span>⭐ ${stars}/5</span>
+                  <button type="button" class="priority-btn" onclick="adjustTaskPriority('${escapeHtml(t.id)}','stars',1)" data-help="เพิ่มจำนวนดาวขึ้น 1 ดวง">+</button>
+                </div>
+                <div class="priority-stepper">
+                  <button type="button" class="priority-btn" onclick="adjustTaskPriority('${escapeHtml(t.id)}','fires',-1)" data-help="ลดระดับไฟลง 1 ขั้น">-</button>
+                  <span>🔥 ${fires}/5</span>
+                  <button type="button" class="priority-btn" onclick="adjustTaskPriority('${escapeHtml(t.id)}','fires',1)" data-help="เพิ่มระดับไฟขึ้น 1 ขั้น">+</button>
+                </div>
+              </div>
+            ` : ""}
+
             <div class="row-wrap" style="margin-bottom:8px;">
               <span style="font-size:12px; font-weight:700;">🎨 เปลี่ยนสีกล่อง:</span>
               ${TASK_COLORS.map(c => `
@@ -3620,6 +3763,9 @@
               <button type="button" class="btn btn-sm ${t.status === 'done' ? 'btn-outline' : 'btn-success'}" onclick="toggleTaskStatus('${escapeHtml(t.id)}')" data-help="เปลี่ยนสถานะเป็นทำเสร็จแล้ว หรือเปิดงานใหม่อีกครั้ง">
                 ${t.status === "done" ? "🔄 เปิดใหม่" : "✅ เสร็จแล้ว"}
               </button>
+              ${state.role === "ADMIN" ? `
+                <button type="button" class="btn btn-sm btn-danger" onclick="deleteTask('${escapeHtml(t.id)}')" data-help="ลบกล่องงานนี้ออกจากระบบ (ทำได้เฉพาะแอดมินเท่านั้น)">🗑️ ลบงาน</button>
+              ` : ""}
               ${!isFreeform ? `
                 <button type="button" class="btn btn-sm btn-outline" onclick="moveTaskOrderLocal('${escapeHtml(t.id)}', -1)" data-help="เลื่อนกล่องนี้ขึ้นด้านบน (มีผลเฉพาะเครื่องของคุณเท่านั้น ไม่กระทบคนอื่น)">⬆️</button>
                 <button type="button" class="btn btn-sm btn-outline" onclick="moveTaskOrderLocal('${escapeHtml(t.id)}', 1)" data-help="เลื่อนกล่องนี้ลงด้านล่าง (มีผลเฉพาะเครื่องของคุณเท่านั้น ไม่กระทบคนอื่น)">⬇️</button>
@@ -3786,11 +3932,14 @@
         const width = Math.max(150, ((endMs - startMs) / dayMs) * pxPerDay + 30);
         const rem = calcDaysRemaining(task.dueDate);
         const emojis = (task.assignees || []).map(id => getPersonDisplay(id).emoji).join("");
+        const stars = Math.max(0, Math.min(5, Number(task.stars) || 0));
+        const fires = Math.max(0, Math.min(5, Number(task.fires) || 0));
+        const sfBadge = (stars > 0 ? "⭐".repeat(stars) : "") + (fires > 0 ? "🔥".repeat(fires) : "");
         return `
           <div class="timeline-row">
-            <div class="timeline-bar" style="left:${left}px; width:${width}px; background:${escapeHtml(task.color || '#3b82f6')}22; border-color:${escapeHtml(task.color || '#3b82f6')};"
+            <div class="timeline-bar" style="left:${left}px; width:${width}px; background:${escapeHtml(task.color || '#3b82f6')}22; border-color:${fires > 0 ? '#ea580c' : escapeHtml(task.color || '#3b82f6')};"
                  onclick="switchTab('board'); state.expandedTasks['${escapeHtml(task.id)}']=true; renderBoard();">
-              <span>📌 ${escapeHtml(task.title)} ${emojis ? "• " + escapeHtml(emojis) : ""}</span>
+              <span>${sfBadge ? escapeHtml(sfBadge) + " " : "📌 "}${escapeHtml(task.title)} ${emojis ? "• " + escapeHtml(emojis) : ""}</span>
               <span style="margin-left:10px; color:${rem.tone};">${escapeHtml(rem.text)}</span>
             </div>
           </div>
@@ -3851,11 +4000,15 @@
                 ${node.tasks.map(t => {
                   const ems = (t.assignees || []).map(id => getPersonDisplay(id).emoji).join(" ");
                   const rem = calcDaysRemaining(t.dueDate);
+                  const stars = Math.max(0, Math.min(5, Number(t.stars) || 0));
+                  const fires = Math.max(0, Math.min(5, Number(t.fires) || 0));
+                  const sfBadge = (stars > 0 ? "⭐".repeat(stars) : "") + (fires > 0 ? "🔥".repeat(fires) : "");
                   return `
                     <div class="tree-branch">
-                      <div class="tree-box" style="border-color:${escapeHtml(t.color || '#3b82f6')}; background:#fff; cursor:pointer;"
+                      <div class="tree-box" style="border-color:${fires > 0 ? '#ea580c' : (stars > 0 ? '#eab308' : escapeHtml(t.color || '#3b82f6'))}; background:#fff; cursor:pointer;"
                            onclick="switchTab('board'); state.expandedTasks['${escapeHtml(t.id)}']=true; renderBoard();">
                         <div>${t.alertStatus === 'blinking' || t.alertStatus === 'red_border' ? '🚨 ' : '📦 '}${escapeHtml(t.title)}</div>
+                        ${sfBadge ? `<div style="font-size:12px; margin-top:2px;">${escapeHtml(sfBadge)}</div>` : ""}
                         <div style="font-size:11px; color:${rem.tone}; margin-top:2px;">${escapeHtml(rem.text)}</div>
                         ${ems ? `<div style="font-size:14px; margin-top:2px;">${escapeHtml(ems)}</div>` : ""}
                       </div>
@@ -3915,6 +4068,9 @@
               <button class="btn btn-sm ${me.permissions?.canPass ? 'btn-success' : 'btn-outline'}" ${me.permissions?.canPass ? 'disabled' : ''} onclick="submitPermissionRequest('canPass')">
                 ${me.permissions?.canPass ? '✅ โยนงานได้แล้ว' : '🙋 ขอสิทธิ์โยนงานเอง'}
               </button>
+              <button class="btn btn-sm ${me.permissions?.canStarFire ? 'btn-success' : 'btn-outline'}" ${me.permissions?.canStarFire ? 'disabled' : ''} onclick="submitPermissionRequest('canStarFire')">
+                ${me.permissions?.canStarFire ? '✅ ติดดาว/ติดไฟได้แล้ว' : '🙋 ขอสิทธิ์ติดดาว/ติดไฟ'}
+              </button>
             </div>
             ${me.requestPending ? `<div style="font-size:12px; color:#d97706; font-weight:700; margin-top:6px;">⏳ ส่งคำขอถึงแอดมินแล้ว รออนุมัติ...</div>` : ""}
           `;
@@ -3927,14 +4083,18 @@
           <div class="card" style="margin-bottom:8px; padding:10px;">
             <div class="row-wrap" style="justify-content:space-between; margin-bottom:8px;">
               <strong style="font-size:16px;">${escapeHtml(u.fullEmoji)} ${escapeHtml(u.name)}</strong>
-              <button class="btn btn-sm ${u.requestLocked ? 'btn-danger' : 'btn-outline'}" onclick="toggleUserRequestLock('${escapeHtml(u.id)}')">
-                ${u.requestLocked ? "🔒 ล็อกขอสิทธิ์อยู่" : "🔓 อนุญาตให้ขอ"}
-              </button>
+              <div class="row-wrap" style="gap:4px;">
+                <button class="btn btn-sm btn-outline" onclick="openEditMemberModal('${escapeHtml(u.id)}')" data-help="แก้ไขชื่อสมาชิกคนนี้">✏️ แก้ชื่อ</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteMember('${escapeHtml(u.id)}')" data-help="ลบสมาชิกคนนี้ออกจากระบบ">🗑️ ลบ</button>
+                <button class="btn btn-sm ${u.requestLocked ? 'btn-danger' : 'btn-outline'}" onclick="toggleUserRequestLock('${escapeHtml(u.id)}')">
+                  ${u.requestLocked ? "🔒 ล็อกขอสิทธิ์อยู่" : "🔓 อนุญาตให้ขอ"}
+                </button>
+              </div>
             </div>
             ${u.requestPending ? `
               <div style="background:#fef3c7; border:1px solid #f59e0b; padding:8px; border-radius:10px; margin-bottom:8px;">
                 <div style="font-size:12px; font-weight:800; color:#92400e; margin-bottom:4px;">
-                  🙋 ขอสิทธิ์: ${u.requestPending.canCreate ? "สร้างงาน " : ""}${u.requestPending.canAssign ? "มอบงาน " : ""}${u.requestPending.canPass ? "โยนงาน" : ""}
+                  🙋 ขอสิทธิ์: ${u.requestPending.canCreate ? "สร้างงาน " : ""}${u.requestPending.canAssign ? "มอบงาน " : ""}${u.requestPending.canPass ? "โยนงาน " : ""}${u.requestPending.canStarFire ? "ติดดาว/ติดไฟ" : ""}
                 </div>
                 <div class="row-wrap">
                   <button class="btn btn-sm btn-success" onclick="approveUserRequest('${escapeHtml(u.id)}')">✅ อนุมัติ</button>
@@ -3953,6 +4113,9 @@
               <button class="btn btn-sm ${u.permissions?.canPass ? 'btn-success' : 'btn-outline'}" onclick="toggleUserPerm('${escapeHtml(u.id)}','canPass')">
                 ${u.permissions?.canPass ? "✅" : "⬜"} โยนงานเอง
               </button>
+              <button class="btn btn-sm ${u.permissions?.canStarFire ? 'btn-success' : 'btn-outline'}" onclick="toggleUserPerm('${escapeHtml(u.id)}','canStarFire')">
+                ${u.permissions?.canStarFire ? "✅" : "⬜"} ติดดาว/ติดไฟ
+              </button>
             </div>
           </div>
         `).join("") : `<p style="font-size:13px; color:#475569; margin:0;">ยังไม่มีผู้รับผิดชอบ สร้างได้จากฟอร์มด้านบน</p>`;
@@ -3966,7 +4129,7 @@
             <div>
               <div style="font-weight:800;">${escapeHtml(u.name)}</div>
               <div style="font-size:11px; color:#64748b;">
-                ${u.permissions?.canCreate ? "สร้าง✔ " : ""}${u.permissions?.canAssign ? "มอบ✔ " : ""}${u.permissions?.canPass ? "โยน✔" : ""}
+                ${u.permissions?.canCreate ? "สร้าง✔ " : ""}${u.permissions?.canAssign ? "มอบ✔ " : ""}${u.permissions?.canPass ? "โยน✔ " : ""}${u.permissions?.canStarFire ? "ดาว/ไฟ✔" : ""}
               </div>
             </div>
           </div>
@@ -4006,10 +4169,12 @@
           { header: "สีกล่อง", key: "color", width: 12 },
           { header: "วันสร้างงาน", key: "created", width: 24 },
           { header: "วันส่งงาน", key: "due", width: 24 },
-          { header: "เวลาที่เหลือ", key: "rem", width: 20 },
+          { header: "เวลาที่เหลือ", key: "rem", width: 36 },
           { header: "ผู้รับผิดชอบ", key: "assignees", width: 26 },
           { header: "สถานะแจ้งเตือน", key: "alert", width: 18 },
           { header: "สถานะงาน", key: "status", width: 14 },
+          { header: "ระดับดาว (ความสำคัญ)", key: "stars", width: 18 },
+          { header: "ระดับไฟ (ความร้อน)", key: "fires", width: 18 },
           { header: "รูปภาพโครงการ 1", key: "img1", width: 18 },
           { header: "รูปภาพโครงการ 2", key: "img2", width: 18 },
           { header: "รูปภาพโครงการ 3", key: "img3", width: 18 }
@@ -4024,6 +4189,8 @@
             return `${p.emoji} ${p.name}`;
           }).join(", ");
           const rem = calcDaysRemaining(t.dueDate);
+          const stars = Math.max(0, Math.min(5, Number(t.stars) || 0));
+          const fires = Math.max(0, Math.min(5, Number(t.fires) || 0));
 
           const row = wsTasks.addRow({
             id: t.id,
@@ -4037,6 +4204,8 @@
             assignees: assStr,
             alert: t.alertStatus === "blinking" ? "กำลังกระพริบ 🚨" : t.alertStatus === "red_border" ? "คงกรอบแดง 🚨" : "ปกติ",
             status: t.status === "done" ? "เสร็จแล้ว" : "กำลังทำ",
+            stars: stars > 0 ? "⭐".repeat(stars) + ` (${stars})` : "0",
+            fires: fires > 0 ? "🔥".repeat(fires) + ` (${fires})` : "0",
             img1: "", img2: "", img3: ""
           });
 
@@ -4049,7 +4218,7 @@
                 const ext = im.dataUrl.includes("image/png") ? "png" : "jpeg";
                 const imageId = workbook.addImage({ base64: parts[1], extension: ext });
                 wsTasks.addImage(imageId, {
-                  tl: { col: 11 + imIdx, row: rowIndex - 1 },
+                  tl: { col: 13 + imIdx, row: rowIndex - 1 },
                   ext: { width: 115, height: 115 }
                 });
               }
@@ -4064,6 +4233,7 @@
           { header: "สร้างงานเองได้", key: "canCreate", width: 16 },
           { header: "มอบงานเองได้", key: "canAssign", width: 16 },
           { header: "โยนงานเองได้", key: "canPass", width: 16 },
+          { header: "ติดดาว/ติดไฟได้", key: "canStarFire", width: 16 },
           { header: "ล็อกการขอสิทธิ์", key: "locked", width: 16 }
         ];
         wsUsers.getRow(1).font = { bold: true };
@@ -4074,6 +4244,7 @@
             canCreate: u.permissions?.canCreate ? "อนุญาต" : "ไม่อนุญาต",
             canAssign: u.permissions?.canAssign ? "อนุญาต" : "ไม่อนุญาต",
             canPass: u.permissions?.canPass ? "อนุญาต" : "ไม่อนุญาต",
+            canStarFire: u.permissions?.canStarFire ? "อนุญาต" : "ไม่อนุญาต",
             locked: u.requestLocked ? "ล็อก" : "ปกติ"
           });
         });
