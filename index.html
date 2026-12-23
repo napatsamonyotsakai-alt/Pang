@@ -1,51 +1,6 @@
 <!-- [TOC]
-[TOC - สารบัญโครงสร้างไฟล์อย่างละเอียด]
-=== [HTML UI LAYOUT & PORTALS] ===
-- 01_HEAD_META_LIBS                    : Meta ("ทดลองสร้างระบบเรียน"), TailwindCSS, html2canvas, ExcelJS, KaTeX, Firebase SDK
-- 02_CUSTOM_STYLES                     : CSS Animation (flash-correct/wrong, floating emoji, emojiSnowUp, seg-box, 3-col table, landscape)
-- 03_EMOJI_FLOATING_UI                 : แถบอิโมจิ และแถบส่งเสียงอ่าน TTS (1.5x)
-- 04_DASHBOARD_HEADER_AND_PACK         : แถบหัวเว็บ ("ทดลองสร้างระบบเรียน"), ปุ่ม Live Monitor/Import/Export, คลังแท็บบทเรียน และแถบสลับโหมด (มาตรฐาน / โหมดติวภาษา)
-- 05_STANDARD_MODE_SETTINGS            : [โหมด 1] ตั้งค่าหัวข้อ, จำนวนข้อรอบ 1-2, นโยบายรูปภาพ, เวลาอ่าน + สวิตช์ อัปรูป/ไม่อัปรูปให้เปิดหนังสือแทน (ชื่อหนังสือ/ขอบเขตหน้า)
-- 06_STANDARD_STEPS_1_TO_5             : [โหมด 1] ขั้นตอน 1-5 (ล้างฟอร์ม, เรื่องอ่านเล่น 2 เรื่อง, Prompt+JSON รอบ 1 & รอบ 2)
-- 07_STANDARD_STEPS_6_TO_10            : [โหมด 1] ขั้นตอน 6-10 (Cloze สูตร, อัปโหลดรูป, Inspector, เจนแท็บบทเรียน)
-- 08_EXAM_PAPER_MODE_PIPELINE          : [โหมดติวภาษา] ตั้งค่าบทเรียน, ถามคำอ่าน, จำนวนช้อยส์, Prompt & JSON คำศัพท์
-- 08B_READING_EXERCISE_MODE_PIPELINE   : (ถอดออกแล้ว)
-- 08C_COPY_EXAM_MODE_PIPELINE          : (ถอดออกแล้ว)
-- 09_MODAL_STORY_READER                : หน้าต่างอ่านบทสนทนาอ่านเล่น
-- 10_PAGE_EXAM_PORTAL                  : [โหมด 1] ห้องสอบเสมือนจริง (จับเวลา, ประท้วง, ไม่เข้าใจ, วนข้อผิด)
-- 11_PAGE_EXAM_PAPER_PORTAL            : [โหมดติวภาษา] ห้องฝึกจำคำศัพท์ (อ่านแล้วจำ/ถามคำอ่านก่อนแปล, ช้อยส์ชิดขอบจอซ้าย-ขวา, ปุ่มถัดไปในกรอบคำศัพท์ใต้คำแปล, หน้าสรุปจบ)
-- 11B_PAGE_READING_EXERCISE_PORTAL     : (ถอดออกแล้ว)
-- 11C_PAGE_LEARNER_PORTAL              : หน้าแรกสำหรับผู้เรียน ("ทดลองสร้างระบบเรียน" - โหลดบทเรียน Excel จากเซิร์ฟเวอร์ลงมาทำ / ดูบทเรียนในเครื่อง)
-- 11D_PAGE_COPY_EXAM_PORTAL            : (ถอดออกแล้ว)
-- 12_FLOATING_PRACTICE_BAR_AND_POPUP   : แถบปุ่มลอย "โจทย์" และสลับโหมด "แนวนอน"
-- 13_PAGE_CLOZE_PRACTICE               : [โหมด 1] หน้าท่องจำสูตร Cloze Mastery Cards
-- 14_SECTION_RESULT_SUMMARY            : หน้าสรุปผลคะแนน, สถิติเวลา/ทิ้งจอ (แยก #captureArea กับ #resultDetailsAfterCapture เพื่อตัดส่วนล่างออกจากการเซฟรูป PNG)
-- 15_MODAL_DOCUMENT_READER             : หน้าต่างอ่านเอกสาร (จำกัดเวลารอบแรก / ไม่จำกัดเวลาก่อนปลายภาค) + แผงโหมดหนังสือ (ชื่อหนังสือ/ขอบเขตหน้าตัวใหญ่)
-- 16_MODAL_QUICK_CONTENT_VIEWER        : ป๊อปอัปเปิดดูรูปเนื้อหาด่วนระหว่างทำข้อสอบ + แผงโหมดหนังสือ
-- 17_MODAL_QUESTION_INSPECTOR          : หน้าต่างตรวจสอบและแก้ไขช้อยส์/เฉลยข้อสอบ (โหมด 1)
-- 18_MODAL_LIVE_MONITOR                : หน้าต่าง Live Monitor แสดงผลเรียลไทม์ + รายงานค้างโหลด + Dev Console Bar (Save/Test/Inject)
-- 18B_MODAL_SERVER_LESSONS             : หน้าต่างจัดการคลังบทเรียน Excel บนเซิร์ฟเวอร์ (สำหรับครูผู้สร้าง)
-
-=== [JAVASCRIPT ENGINES & STATE LOGIC] ===
-- 19_JS_FIREBASE_STATE_AND_TEMPLATES   : Firebase Config, ตัวแปร Global State, DEFAULT_PROMPT_TEMPLATES (โหมด 1)
-- 20_JS_STORAGE_AND_FILE_UTILS         : sanitizeFileName, downloadBlobSafely, Excel chunking, LocalStorage Form/Modules Save&Restore
-- 21_JS_MATH_KATEX_AND_JSON_PARSER     : safeCropCoordinates, renderMathHtml, replaceBalancedScripts, KaTeX, bulletproofJsonParse
-- 22_JS_REALTIME_SYNC_AND_EMOJI        : syncLearnerStatusToFirebase, Floating Emoji, TTS 1.5x Broadcast
-- 23_JS_SESSION_SNAPSHOT_AND_INIT      : Active Session Checkpoint (กู้คืนเมื่อรีเฟรช), DOMContentLoaded Init
-- 24_JS_MODULE_PACK_AND_DASHBOARD      : renderModulePackUI, loadModuleIntoDashboard, generateAndSaveAsNewModuleTab
-- 25_JS_PROMPT_BUILDER_AND_FORM_ACTIONS: buildAllPrompts, paste/save JSON โหมด 1, อัปโหลดรูปภาพ
-- 26_JS_INSPECTOR_AND_FORMATTERS       : Inspector ทุกระบบ, formatExplanationHtml (3 คอลัมน์), formatReadingLinesHtml
-- 27_JS_EXAM_ENGINE_AND_READERS        : [โหมด 1] launchExamFromModule, renderCurrentQuestion, handleChoiceSelect, nextQuestion
-- 28_JS_CLOZE_RESULTS_AND_CIRCUIT      : Cloze Engine, showFinalExamResults, SVG วงจรไฟฟ้า
-- 29_JS_LIVE_MONITOR_AND_REPORTS       : attachLiveMonitorListener, createCompletedReportCard, createLearnerMonitorCard
-- 30_JS_EXCEL_IMPORT_EXPORT_AND_MERGE  : Import/Export Excel เดี่ยว/Pack, ส่งออก "ข้อที่ต้องทวน.xlsx", รวมบท
-- 31_JS_EXAM_PAPER_FORM_AND_CROPPER    : [โหมด 2] EP_PROMPT_TEMPLATES, Cropper Canvas, Excel Form IO
-- 32_JS_EXAM_PAPER_RUNTIME_AND_FLOATING_BAR : [โหมด 2] Flow 4 ขั้น (stage1 -> steps -> formulas -> similar -> final), Floating Practice Bar & Landscape
-- 33_JS_READING_EXERCISE_STUDIO_AND_RUNTIME : ระบบติ๊กเปิด-ปิดโหมดย่อยของโหมด 1, แก้ไขช้อยส์/ตรวจเฉลยใน Inspector และ stub กัน Error ตอนบูต (ถอดโหมด 2, 3 แล้ว)
-- 34_JS_DEV_CONSOLE_SAVE_TEST_INJECT   : ระบบ Console Bar (Save/Load Snapshot, Stage Injection โหมด 1, Self-Test)
-- 35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS : ระบบหน้าผู้เรียน, อัปโหลด/โหลด Excel จากเซิร์ฟเวอร์ (Firebase + Local Fallback), Hook สลับหน้าพอร์ทัล (โหมด 1)
-- 37_JS_STD_BOOK_MODE                  : [โหมด 1] โหมด "ไม่อัปรูป ให้เปิดหนังสือแทน": wrap buildAllPrompts (ข้อความขอบเขต/เลขหน้า), ดึง scope_start/scope_end จาก JSON, ตัวอ่าน/ดูรูปด่วนแบบหนังสือ, แถบขอบเขตบนทุกข้อรอบ 1, บันทึก/กู้คืน, ติดฟิลด์หนังสือให้โมดูล
-- 36_JS_COPY_EXAM_STUDIO_AND_RUNTIME   : Hook handleProceedToRound2 ของโหมด 1, syncFullscreenClass, เอนจินโหมดติวภาษา (ถามคำอ่านก่อนแปล, ระดมอิโมจิ 10 ตัวลอยขึ้นตอนจบ) และปิดแท็ก HTML
+เพิ่มบรรทัดนี้ต่อจาก 35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS และคงบรรทัดอื่นไว้ตามเดิม
+- 35B_JS_LANG_TUTOR_COMPAT             : [โหมดติวภาษา] คืนโหมดบทที่โหลดจากเซิร์ฟเวอร์ และข้ามบทติวภาษาตอนรวมบท
 [/TOC] -->
 
 
@@ -11779,15 +11734,6 @@ SEARCH:
         .replace(/'/g, '&#39;');
     }
 
-    // ตรวจว่าเป็นข้อมูลโหมดติวภาษา (ใช้ได้ทั้งรูปแบบโมดูล และรูปแบบ __APP_STATE__)
-    function isLanguageLessonData(data) {
-      if (!data) return false;
-      if (data.moduleMode === 'language_tutor' || data.languageTutorData) return true;
-      const r1 = (data.quizSets && data.quizSets.round1) || data.round1 || [];
-      const hasConfig = Array.isArray(data.stories) && data.stories.some(st => st && st._langTutorConfig);
-      return hasConfig && Array.isArray(r1) && r1.some(q => q && q.langMeta);
-    }
-
     function arrayBufferToBase64(buffer) {
       const bytes = new Uint8Array(buffer);
       const chunkSize = 8192;
@@ -11845,7 +11791,6 @@ SEARCH:
         'examPortalPage',
         'clozePracticePage',
         'resultSection',
-        'languageTutorPortalPage',
         'serverLessonsManagerModal'
       ].forEach(id => {
         document.getElementById(id)?.classList.add('hidden');
@@ -12018,7 +11963,7 @@ SEARCH:
       let moduleCount = 1;
       let modeLabel = "📘 Excel บทเรียน";
 
-      const getModeBadgeText = (item) => isLanguageLessonData(item) ? "🗣️ ติวภาษา" : "📘 มาตรฐาน";
+      const getModeBadgeText = () => "📘 มาตรฐาน";
 
       try {
         if (typeof ExcelJS !== 'undefined') {
@@ -12035,7 +11980,7 @@ SEARCH:
                 title = arr.length === 1
                   ? (arr[0].title || title)
                   : `${arr[0].title || title} (+อีก ${arr.length - 1} บท)`;
-                modeLabel = arr.length > 1 ? `📦 แพ็ค ${arr.length} บท` : getModeBadgeText(arr[0]);
+                modeLabel = arr.length > 1 ? `📦 แพ็ค ${arr.length} บท` : getModeBadgeText();
                 return { title, moduleCount, modeLabel, fileName: cleanName };
               }
             }
@@ -12047,7 +11992,7 @@ SEARCH:
             if (raw) {
               const st = JSON.parse(raw);
               if (st.topic) title = st.topic;
-              modeLabel = getModeBadgeText(st);
+              modeLabel = getModeBadgeText();
               return { title, moduleCount: 1, modeLabel, fileName: cleanName };
             }
           }
@@ -12161,9 +12106,7 @@ SEARCH:
         const serializedPack = lessonModules.map(m => ({
           id: m.id,
           title: m.title,
-          moduleMode: m.moduleMode || "standard",
-          ...(m.languageTutorData ? { languageTutorData: m.languageTutorData } : {}),
-          ...(m.examPaperData ? { examPaperData: m.examPaperData } : {}),
+          moduleMode: "standard",
           ...(m.bookMode ? {
             bookMode: true,
             bookTitle: m.bookTitle || "",
@@ -12217,8 +12160,7 @@ SEARCH:
             for (const m of parsedPack) {
               const cloned = JSON.parse(JSON.stringify(m));
               cloned.id = `mod_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-              // โหมดที่ถอดหน้า UI แล้วยังคงเปิดแบบมาตรฐาน
-              cloned.moduleMode = isLanguageLessonData(m) ? "language_tutor" : "standard";
+              cloned.moduleMode = "standard";
               if (serverLessonId) cloned._serverLessonId = serverLessonId;
               if (Array.isArray(cloned.uploadedImages)) {
                 for (const im of cloned.uploadedImages) {
@@ -12254,20 +12196,18 @@ SEARCH:
             }
           }
 
-          const isLang = isLanguageLessonData(parsedState);
-          const isReview = !isLang && (parsedState.isReviewModule ||
+          const isReview = parsedState.isReviewModule ||
             fallbackFileName.includes("ข้อที่ต้องทวน") ||
-            (parsedState.topic && parsedState.topic.includes("ข้อที่ต้องทวน")));
+            (parsedState.topic && parsedState.topic.includes("ข้อที่ต้องทวน"));
           const r2Questions = (parsedState.round2 && parsedState.round2.length > 0)
             ? parsedState.round2
-            : (isLang ? [] : (parsedState.round1 || []));
+            : (parsedState.round1 || []);
 
           addedModules.push({
             id: `mod_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
             _serverLessonId: serverLessonId || undefined,
             title: parsedState.topic || fallbackFileName.replace(/\.xlsx$/i, ''),
-            moduleMode: isLang ? "language_tutor" : "standard",
-            ...(parsedState.languageTutorData ? { languageTutorData: parsedState.languageTutorData } : {}),
+            moduleMode: "standard",
             ...(parsedState.bookMode ? {
               bookMode: true,
               bookTitle: parsedState.bookTitle || "",
@@ -12275,7 +12215,7 @@ SEARCH:
               bookScopeEnd: parsedState.bookScopeEnd || ""
             } : {}),
             numQuestions: isReview ? r2Questions.length : (parsedState.numQuestions || 10),
-            round1Policy: (isReview || isLang) ? "no_image" : "always_image",
+            round1Policy: isReview ? "no_image" : "always_image",
             round2Policy: "no_image",
             readingTimeLimit: 2,
             extraReq: parsedState.extraReq || (isReview ? "ชุดทบทวนข้อสอบปลายภาคเฉพาะข้อที่ตอบผิด" : ""),
@@ -12566,15 +12506,9 @@ SEARCH:
       }
 
       list.forEach((mod, idx) => {
-        const isLangMod = (typeof extractLanguageTutorDataFromModule === 'function' && Boolean(extractLanguageTutorDataFromModule(mod))) || mod.moduleMode === 'language_tutor';
-        const modeTag = isLangMod
-          ? `<span class="text-[10px] font-black text-[#283618] bg-[#d9e5cf] border border-[#97b587] px-1.5 py-0.5 rounded">🗣️ ติวภาษา</span>`
-          : `<span class="text-[10px] font-bold text-[#344622] bg-[#eef2e6] border border-[#c4d6bc] px-1.5 py-0.5 rounded">📘 บทเรียน</span>`;
-        const scoreText = isLangMod
-          ? `ไม่ผิดเลย: ${mod.finalScore ?? 0}/${mod.finalTotal ?? 0} คำ`
-          : `ผลสอบ: ${mod.finalScore ?? 0}/${mod.finalTotal ?? 0} ข้อ`;
+        const modeTag = `<span class="text-[10px] font-bold text-[#344622] bg-[#eef2e6] border border-[#c4d6bc] px-1.5 py-0.5 rounded">📘 บทเรียน</span>`;
         const scoreBadge = mod.isCompleted
-          ? `<span class="text-[11px] font-black text-[#283618] bg-[#d9e5cf] border border-[#a3b18a] px-2 py-0.5 rounded-md">${scoreText}</span>`
+          ? `<span class="text-[11px] font-black text-[#283618] bg-[#d9e5cf] border border-[#a3b18a] px-2 py-0.5 rounded-md">ผลสอบ: ${mod.finalScore ?? 0}/${mod.finalTotal ?? 0} ข้อ</span>`
           : `<span class="text-[11px] font-bold text-[#b27929] bg-[#faedd8] border border-[#e4ceaa] px-2 py-0.5 rounded-md">⏳ รอทำ</span>`;
 
         const card = document.createElement('div');
@@ -12786,8 +12720,7 @@ SEARCH:
         const hasActiveViewOpen = [
           'examPortalPage',
           'clozePracticePage',
-          'resultSection',
-          'languageTutorPortalPage'
+          'resultSection'
         ].some(id => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
@@ -12818,6 +12751,96 @@ SEARCH:
       }
     })();
 <!-- [/BLOCK:35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS] -->
+
+<!-- [BLOCK:35B_JS_LANG_TUTOR_COMPAT] -->
+    // =========================================================================
+    // ความเข้ากันได้ของโหมดติวภาษากับการโหลดจากเซิร์ฟเวอร์และการรวมบท
+    // =========================================================================
+    (function installLangTutorCompatHooks() {
+      if (window.__langTutorCompatHooksInstalled) return;
+      window.__langTutorCompatHooksInstalled = true;
+
+      // extractLanguageTutorDataFromModule ประกาศในบล็อก 36 (script เดียวกัน) และถูกเรียกตอนผู้ใช้ทำรายการเท่านั้น
+      const isTutorModule = (mod) => Boolean(extractLanguageTutorDataFromModule(mod));
+
+      // บทที่โหลดจากเซิร์ฟเวอร์: คืน moduleMode และ languageTutorData จาก stories + langMeta
+      if (typeof window.parseModulesFromExcelArrayBuffer === 'function') {
+        const origParse = window.parseModulesFromExcelArrayBuffer;
+        window.parseModulesFromExcelArrayBuffer = async function(...args) {
+          const modules = await origParse.apply(this, args);
+          (modules || []).forEach(mod => {
+            const data = extractLanguageTutorDataFromModule(mod);
+            if (data && data.vocab.length > 0) {
+              mod.moduleMode = "language_tutor";
+              mod.languageTutorData = data;
+            }
+          });
+          return modules;
+        };
+      }
+
+      // รวมทุกบทในคลังเป็นบทเดียว: ข้ามบทติวภาษา โดยคลังเดิมต้องอยู่ครบ
+      if (typeof window.mergeAllModulesIntoSingleModule === 'function') {
+        const origMerge = window.mergeAllModulesIntoSingleModule;
+        window.mergeAllModulesIntoSingleModule = function(e) {
+          const allModules = lessonModules;
+          const normalModules = allModules.filter(m => !isTutorModule(m));
+          const skipped = allModules.length - normalModules.length;
+          if (skipped === 0) return origMerge.apply(this, arguments);
+
+          if (e) e.preventDefault();
+          if (normalModules.length < 2) {
+            return alert(`ข้ามบทติวภาษา ${skipped} บท (รวมบทไม่ได้) จึงเหลือบทอื่นไม่ถึง 2 บทให้รวมครับ`);
+          }
+          alert(`บทติวภาษา ${skipped} บทจะไม่ถูกรวม แต่ยังอยู่ในคลังตามเดิมครับ`);
+
+          const origPersist = window.persistToLocalStorage;
+          const workList = normalModules.slice();
+          let merged = null;
+          try {
+            window.persistToLocalStorage = function() {};
+            lessonModules = workList;
+            origMerge.apply(this, arguments);
+            if (workList.length > normalModules.length) merged = workList[workList.length - 1];
+          } finally {
+            window.persistToLocalStorage = origPersist;
+            lessonModules = allModules;
+            if (merged) {
+              lessonModules.push(merged);
+              activeModuleIndex = lessonModules.length - 1;
+              persistToLocalStorage();
+            }
+            renderModulePackUI();
+          }
+        };
+      }
+
+      // แพ็ครวมเป็นไฟล์เดียว (ข้อที่ต้องทวน.xlsx): ข้ามบทติวภาษา
+      if (typeof window.exportAllModulesMergedToExcel === 'function') {
+        const origExportMerged = window.exportAllModulesMergedToExcel;
+        window.exportAllModulesMergedToExcel = function(e) {
+          const allModules = lessonModules;
+          const normalModules = allModules.filter(m => !isTutorModule(m));
+          const skipped = allModules.length - normalModules.length;
+          if (skipped === 0) return origExportMerged.apply(this, arguments);
+
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          if (normalModules.length === 0) {
+            return alert(`ข้ามบทติวภาษา ${skipped} บท จึงไม่เหลือบทให้แพ็ครวมครับ`);
+          }
+          alert(`จะข้ามบทติวภาษา ${skipped} บท และแพ็ครวมเฉพาะบทอื่น ${normalModules.length} บทครับ`);
+
+          // ฟังก์ชันเดิมอ่าน lessonModules ครบก่อนถึง await แรก จึงคืนค่าได้ทันที
+          try {
+            lessonModules = normalModules;
+            return origExportMerged.apply(this, arguments);
+          } finally {
+            lessonModules = allModules;
+          }
+        };
+      }
+    })();
+<!-- [/BLOCK:35B_JS_LANG_TUTOR_COMPAT] -->
 
 <!-- [BLOCK:37_JS_STD_BOOK_MODE] -->
     // =========================================================================
